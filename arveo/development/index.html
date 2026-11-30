@@ -318,6 +318,7 @@ a, a:hover, a:focus {
 <li><a href="#error_handling">Error handling</a></li>
 <li><a href="#_text_renditions">Text renditions</a></li>
 <li><a href="#_pdfa_renditions">PDF/A renditions</a></li>
+<li><a href="#_linearized_pdf_renditions">Linearized PDF renditions</a></li>
 <li><a href="#_thumbnails">Thumbnails</a></li>
 </ul>
 </li>
@@ -512,7 +513,7 @@ a, a:hover, a:focus {
 <li><a href="#compatibility-list">Compatibility List</a></li>
 <li><a href="#release-notes">Release Notes</a>
 <ul class="sectlevel3">
-<li><a href="#_release_notes_28_4_1_snapshot_november_29_2026">Release notes 28.4.1-SNAPSHOT (November 29, 2026)</a></li>
+<li><a href="#_release_notes_28_4_1_snapshot_november_30_2026">Release notes 28.4.1-SNAPSHOT (November 30, 2026)</a></li>
 <li><a href="#_release_notes_28_4_0_november_25_2026">Release notes 28.4.0 (November 25, 2026)</a></li>
 <li><a href="#_release_notes_28_3_1_november_17_2026">Release notes 28.3.1 (November 17, 2026)</a></li>
 <li><a href="#_release_notes_28_3_0_november_10_2026">Release notes 28.3.0 (November 10, 2026)</a></li>
@@ -6726,6 +6727,39 @@ on the classpath of the Document Conversion Service.
 </tr>
 </table>
 </div>
+</div>
+<div class="sect4">
+<h5 id="_pdf_sources"><a class="anchor" href="#_pdf_sources"></a><a class="link" href="#_pdf_sources">PDF sources</a></h5>
+<div class="paragraph">
+<p>A PDF original is only used as its own rendition if it already meets the content type of the rendition, including
+its parameters. A PDF original is therefore not used for a PDF/A rendition (<code>application/vnd.eitco.pdf-a</code>) or a
+linearized rendition (<code>linearized=true</code>). Such an original is sent to the Document Conversion Service. Converting a PDF
+to PDF/A requires a PDF to PDF/A plugin there.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_linearized_pdf_renditions"><a class="anchor" href="#_linearized_pdf_renditions"></a><a class="link" href="#_linearized_pdf_renditions">Linearized PDF renditions</a></h4>
+<div class="paragraph">
+<p>A linearized PDF ("fast web view") can be displayed by a viewer before it has been downloaded completely. To create a
+linearized rendition, add the parameter <code>linearized=true</code> to the content type of the rendition, for example
+<code>@Rendition(name = "rendition", sourceElement = "original", contentType = "application/pdf; linearized=true")</code>. The
+parameter can be combined with PDF/A, e.g. <code>application/vnd.eitco.pdf-a; conformance=PDFA_2B; linearized=true</code>. The
+content type including its parameters is part of the content element metadata of the type definition, so clients can
+detect whether a rendition contains linearized PDF documents.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Linearized renditions require version 12.2.0 or newer of the Document Conversion Service with the qpdf plugin installed.
+If linearization is not available, the rendition fails instead of storing a PDF that is not linearized.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect3">
@@ -27194,7 +27228,7 @@ ecr_keys_assoc_&lt;profile&gt; table contains the associations between content e
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Document Conversion Service</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">12.1.2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">12.2.0-SNAPSHOT</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Integration Service</p></td>
@@ -27306,7 +27340,7 @@ AWS S3</p></td>
 <div class="sect2">
 <h3 id="release-notes"><a class="anchor" href="#release-notes"></a><a class="link" href="#release-notes">Release Notes</a></h3>
 <div class="sect3">
-<h4 id="_release_notes_28_4_1_snapshot_november_29_2026"><a class="anchor" href="#_release_notes_28_4_1_snapshot_november_29_2026"></a><a class="link" href="#_release_notes_28_4_1_snapshot_november_29_2026">Release notes 28.4.1-SNAPSHOT (November 29, 2026)</a></h4>
+<h4 id="_release_notes_28_4_1_snapshot_november_30_2026"><a class="anchor" href="#_release_notes_28_4_1_snapshot_november_30_2026"></a><a class="link" href="#_release_notes_28_4_1_snapshot_november_30_2026">Release notes 28.4.1-SNAPSHOT (November 30, 2026)</a></h4>
 <details>
 <summary class="title">Details</summary>
 <div class="content">
@@ -27321,6 +27355,9 @@ AWS S3</p></td>
 </div>
 <div class="ulist">
 <ul>
+<li>
+<p>ECR-1978: Fixed renditions of PDF content whose target type requires more than a plain PDF, e.g. <code>application/pdf; linearized=true</code> or <code>application/vnd.eitco.pdf-a</code>: arveo stored a reference to the original PDF instead of sending it to the document-conversion-service, so the rendition was neither linearized nor a PDF/A document. Now the original is only used as rendition if it meets the target type including its parameters. A PDF to PDF/A rendition requires a conversion service plugin that converts PDF to PDF/A, otherwise the rendition fails. Linearized renditions require document-conversion-service 12.2.0 or newer.</p>
+</li>
 <li>
 <p>ECR-1983: Content event forwarding no longer logs the error <code>Messaging is disabled. Content events are not forwarded.</code> on every content access if messaging is disabled. The error is only logged if forwarding queues for content events are configured, and <code>ecr.server.messaging.forwarding.forwarding-enabled</code> is now respected for content events as well.</p>
 </li>
@@ -29889,7 +29926,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-29 02:52:00 UTC
+Last updated 2026-11-30 08:13:47 UTC
 </div>
 </div>
 <style>
