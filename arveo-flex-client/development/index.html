@@ -563,7 +563,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#recycle-bin-development">8.18. Recycle-bin configuration (in development)</a></li>
 <li><a href="#_lifecycle_policy_defaults_and_repository_constraints">8.19. Lifecycle policy defaults and repository constraints</a></li>
 <li><a href="#_recycle_bin_view_configuration">8.20. Recycle Bin view configuration</a></li>
-<li><a href="#litigation-configuration">8.21. Field source compatibility and payload v5</a></li>
+<li><a href="#litigation-configuration">8.21. Field source compatibility and current payload v6</a></li>
 </ul>
 </li>
 <li><a href="#_configure_litigation_holds">9. Configure litigation holds</a>
@@ -754,7 +754,7 @@ See <a href="#installation-dependencies">Installation and service dependencies</
 <div class="paragraph">
 <p>The <a href="#developer-navigation">integration contract</a> defines separate version-1 filter
 and sorting envelopes. The <code>v2.</code> filter-context prefix is a preference-context format;
-it is neither configuration payload v5 nor an ECR product version. Link producers
+it is neither configuration payload v6 nor an ECR product version. Link producers
 must support the exported configuration schema and the deployed Flex link contract
 explicitly. They cannot infer those capabilities from the Workspace or ECR version.</p>
 </div>
@@ -1207,13 +1207,13 @@ Unsaved editor changes must be resolved before leaving through in-app navigation
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Categories:</strong> when category navigation is shown, choose a category to include its scenarios and those in all its child categories. <strong>All categories</strong> also includes unassigned scenarios; there is no separate Unassigned category in the dashboard. Your administrator can choose a flat catalog instead, hiding category navigation without removing scenarios or their assignments.</p>
+<p><strong>Categories:</strong> choose a category to include its scenarios and those in all its child categories. By default, <strong>All categories</strong> is selected when the dashboard opens and includes scenarios without a category. Your administrator can disable that entry in Categories configuration. In that case, the first available category is selected automatically, unassigned scenarios do not appear in the catalog, and no available categories means an empty catalog. If your selection becomes unavailable, the dashboard returns to All categories when enabled, or the first available category otherwise. Your administrator can choose a flat catalog instead, showing all available scenarios without category navigation or changing their assignments.</p>
 </li>
 <li>
-<p><strong>Search:</strong> search by scenario name or description in the current language. Search narrows the main catalog within the selected category, not repository documents. Clear the search and choose All categories when a scenario is unexpectedly missing. Results retain configured scenario order; use pagination to see more matches.</p>
+<p><strong>Search:</strong> search by scenario name or description in the current language. Search narrows the main catalog within the selected category, not repository documents. Clear the search and choose All categories when available, or the appropriate category, when a scenario is unexpectedly missing. Results retain configured scenario order; use pagination to see more matches.</p>
 </li>
 <li>
-<p><strong>Favorites:</strong> use the favorite control to add or remove a personal shortcut. The favorites area shows your visible favorite scenarios independently of the main catalog&#8217;s search and category selection. A favorite does not grant repository access or make a hidden scenario visible.</p>
+<p><strong>Favorites:</strong> use the favorite control to add or remove a personal shortcut. The favorites area shows your visible favorite scenarios independently of the main catalog&#8217;s search and category selection. Favorites may include scenarios without a category. A favorite does not grant repository access or make a hidden scenario visible.</p>
 </li>
 <li>
 <p><strong>Cards view / List view:</strong> choose how to display the catalog. This choice and your favorites are saved privately for your account. Search, selected category and page are temporary; they are not saved dashboard preferences. The administrator&#8217;s tree/flat choice is shared and is separate from your cards/list choice.</p>
@@ -1227,7 +1227,7 @@ Unsaved editor changes must be resolved before leaving through in-app navigation
 <p>If dashboard preferences cannot be restored, use <strong>Retry loading preferences</strong>. Changes remain pending until restoration succeeds, so they do not replace preferences that could not be loaded. If saving fails, use <strong>Retry saving dashboard preferences</strong>. A warning means the latest choices are not confirmed as saved; it does not prevent opening a scenario.</p>
 </div>
 <div class="paragraph">
-<p>A one-stage scenario opens a document list. A two-stage scenario first opens a record list; selecting a record opens its documents. The selected record scopes child searches and creation. Confirm the parent before modifying documents.</p>
+<p>A one-stage scenario opens a document list. A two-stage scenario first opens a record list; selecting a record opens its documents. The selected record scopes child searches and creation. Confirm the parent before modifying documents. In a Record scenario, an administrator can hide the separate Documents view. Its direct links then return to the record overview; documents within each record remain available. Recycle Bin and Litigation use their own availability settings.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1242,7 +1242,7 @@ Unsaved editor changes must be resolved before leaving through in-app navigation
 <p>Ordinary calendar year choices span the current year minus 100 through plus 20 unless explicit bounds apply. Repository and business validation still determine whether a date is valid.</p>
 </div>
 <div class="paragraph">
-<p>Recent record names are resolved when the history is opened using current record and field permissions. A readable record without access to its name displays its identifier. Unavailable, deleted or failed record reads never restore an old stored name.</p>
+<p>Recent record names are resolved when the history is opened using current record and field permissions. A readable record without access to its name displays its identifier. Unavailable, deleted or failed record reads never restore an old stored name. If a recently opened record can no longer be loaded, Flex opens the scenario navigation and its History section to show the error.</p>
 </div>
 <div class="paragraph">
 <p>PDF viewing, page navigation and permitted downloads remain available. The PDF page organizer is disabled.</p>
@@ -1511,13 +1511,13 @@ Press <strong>Escape</strong> to close the dropdown and cancel its search. The s
 <p>Preparation resolves original contents and exact sizes before generation. Review the counts and confirm any size warning or disclosed omissions. Hard limits cannot be overridden; unknown sizes, no surviving files or interrupted preparation prevent generation. Changing selection, search or parent context invalidates pending preparation. Generated jobs remain available while navigating between scenarios or returning to the dashboard.</p>
 </div>
 <div class="paragraph">
-<p><strong>Downloads</strong> is always available at the bottom-right while you are signed in. It opens the DownloadManager dialog, including previous browser handoffs. A bottom-left activity indicator appears while preparations, jobs, CSV exports or pending save acknowledgements need attention. Its badge counts ready ZIP archives that have not been handed to the browser or saved. A ready notification never starts downloading; opening the dialog does not clear the badge. Closing the dialog returns keyboard focus to Downloads.</p>
+<p>The DownloadManager has one bottom-left activity indicator while preparations, jobs, CSV exports or pending save acknowledgements need attention. There is no permanent Downloads button or visible completion history. The badge counts ready ZIP archives that have not been handed to the browser or saved. A ready notification never starts downloading; opening the dialog does not clear the badge. Closing the dialog leaves remaining work reachable through the activity indicator. When no work remains, the dialog and indicator disappear.</p>
 </div>
 <div class="paragraph">
 <p>Choose <strong>Download</strong> explicitly to select a destination where verified saving is supported. Flex streams the archive, verifies its size and waits for the file to close successfully before acknowledging the save. Canceling the picker or encountering a transfer/write failure leaves the archive available for retry. A successfully saved archive disappears from the ordinary list; if acknowledgement fails, <strong>Saved — cleanup pending</strong> is retried without forcing another download.</p>
 </div>
 <div class="paragraph">
-<p><strong>Browser download</strong> provides an explicit alternative when verified saving is unavailable or blocked. The browser manages saving; Flex reports <strong>Handed to browser</strong> and cannot confirm disk saving or browser cancellation. That handoff leaves the activity indicator, while <strong>Downloads</strong> retains <strong>Download again</strong> until the archive expires. Canceling a save picker never silently switches to browser downloading. Handoff history retains up to 128 entries per user for 24 hours in the same browser profile and synchronizes between tabs. It stores job identifiers only. If browser storage is unavailable, a warning explains that history may not survive reload. An unavailable ZIP must be recreated explicitly from your selection; history does not extend its server lifetime. While the list is loading or the service is offline, wait or use Refresh status; a connection failure does not establish that the ZIP has expired.</p>
+<p><strong>Browser download</strong> provides an explicit alternative when verified saving is unavailable or blocked. The browser manages saving; Flex reports that the download was handed to the browser and cannot confirm disk saving or browser cancellation. A successful handoff disappears immediately. Other jobs and CSV activity remain reachable; known save failures remain available for retry. Canceling a save picker never silently switches to browser downloading. Internal markers prevent handed-off jobs from reappearing across reloads and tabs in the same browser profile. These markers retain up to 128 job identifiers per user for 24 hours, without a visible history or any extension of server lifetime. If browser storage is unavailable, a warning explains that handed-off jobs may reappear after reload. To download a successfully handed-off export again, start a new export from the selection.</p>
 </div>
 <div class="paragraph">
 <p>After a verified save acknowledgement or complete successful browser delivery, Flex schedules deletion five minutes later, capped by service expiry. Browser delivery does not acknowledge disk saving. Repeated downloads or acknowledgements never extend an existing deadline. Active streams and temporary outages can delay physical deletion after it becomes due. The expiry timestamp is not extended by viewing, polling or downloading. Expired or confirmed unavailable archives disappear from the ordinary list; temporary service errors retain retry feedback. After a reload, retained jobs can reappear before every service status has been refreshed. A temporary-unavailability indication keeps the job available for retry; starting a download still checks its current availability and your permission. An already started transfer may finish after expiry, but upstream cleanup can still interrupt it. Source permissions are checked again before generating an archive; starting a generated archive download still requires its current ZIP entitlement.</p>
@@ -1638,6 +1638,18 @@ items before starting again. A partial result is not a rollback: some items may
 already have changed, and an unresolved item may have changed even if its response
 was lost. Start a new action only after checking current state and reviewing a fresh
 confirmation. Repository retention restrictions still apply.</p>
+</div>
+<div class="paragraph">
+<p>When editing a document, its metadata and stored files can have different permissions.
+An original file may be editable, shown as a read-only filename, or absent from the
+edit form. A read-only original without a file shows <em>No content</em>. You can still
+save permitted metadata changes. Uploading, replacing and removing a file require
+content-edit permission as well as an editable content setting. A hidden edit field
+does not determine whether the document viewer or download actions are available.
+These restrictions do not change the file requirements when creating a document.
+If a save reports that content can no longer be changed, choose <strong>Keep existing
+content</strong> to discard staged file changes while retaining your metadata edits, then
+retry the metadata update.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1964,9 +1976,14 @@ that the service is disabled, unreachable or incompatible.</p>
 </div>
 <div class="paragraph">
 <p>Record the delivered ECR, Workspace, Keycloak and Flex versions and verify their
-compatibility. The current Workspace migration targets develop.17; the development
-fixture uses Arveo Keycloak 1.1.0. These fixture versions do not prove compatibility
-with a different installed identity provider. Agree the public HTTPS Workspace URL,
+compatibility. Historical verification records Workspace develop.17 and Arveo
+Keycloak 1.1.0. The disposable development environment separately selects Workspace
+develop.33 and Arveo Keycloak 1.2.4; its reset workflow does not provide an upgrade
+procedure for existing installations or establish production compatibility.
+Workspace releases with restricted browser role scopes require explicit mappings
+for the Flex administrator and configured business roles before users sign in.
+User role assignments alone are insufficient; never include identity-management
+roles in browser scopes. Agree the public HTTPS Workspace URL,
 internal backend/ECR addresses, realm issuer, access-token audience and certificate
 trust with the platform administrator.
 The browser-facing identity provider must also use HTTPS with a certificate trusted
@@ -2442,7 +2459,7 @@ ECR and Download-Service as applicable. Feature-specific CA file settings below 
 not configure global JVM trust. Back up PostgreSQL and the corresponding bootstrap
 key ring when managed discovery is used; test restore before accepting the
 installation using <a href="#installation-recovery">Backup and restore of an existing installation</a>. Preserve released Flyway
-migration bytes/checksums. Database migration versions and configuration payload v5
+migration bytes/checksums. Database migration versions and configuration payload v6
 are independent; released v2/v3/v4 configuration is upgraded through validated paths.</p>
 </div>
 </div>
@@ -2997,6 +3014,18 @@ acceptance of a particular customer&#8217;s existing infrastructure or authorize
 <p>Choose <strong>Scenario Configuration</strong> in the navigation to open the scenario list. Search by scenario name, title or type, filter by stage kind, or use Create, Import and Export all. Select a scenario to open its overview, which shows its description, identity, structure, types and visibility, plus Export, Duplicate and Delete. Use the <strong>Configuration</strong> and <strong>Permissions</strong> navigation cards or sidebar children to open the corresponding editor. The breadcrumb shows Dashboard, Scenario Configuration, the scenario title and the current section; ancestor links navigate back. Clicking the Scenario Configuration row opens the list and toggles its submenu. Clicking a scenario row opens its overview and toggles its children, closing other scenario branches. The chevron is part of the row. Clicking anywhere on a scenario card opens its overview. Cancelling an unsaved-change prompt preserves the current page and menu expansion. The Configuration sidebar contains <strong>General</strong> and <strong>View Configuration</strong>. Each grouping opens a landing page with links to its children. General contains Overview (naming, icon, dashboard and record management) and TypeDefinitions (record and document attributes, versions and content). One-stage scenarios omit record settings. View Configuration follows runtime navigation: Records contains Record search and Documents within a record; Documents configures direct document search. Select a screen area using its button or the example image to open its settings without deeper navigation. Breadcrumb ancestors return to their landing pages. The JSON preview is read-only; edit using structured controls or validated import. Export a backup before significant changes. Unsaved edits are retained between a scenario’s overview, Configuration and Permissions pages. Moving to another scenario or the scenario list asks you to save, revert or cancel when the current scenario is dirty. Import returns to the list, where Save all persists the shared draft; successful duplication opens the copy’s overview, and deleting the open scenario returns to the list.</p>
 </div>
 <div class="paragraph">
+<p>For Record scenarios, open <strong>Configuration → View Configuration → Documents</strong> and
+turn off <strong>Show standalone document view</strong> to hide the ordinary <strong>Documents</strong> navigation
+entry. Save the scenario to apply the change. Direct links and older bookmarks to
+that view return to the record overview. Documents inside a record remain available;
+Recycle Bin and Litigation retain their own availability settings. The standalone
+view normally includes both assigned and unassigned documents. Hiding it preserves
+its view configuration and permissions; it does not change repository access rights.
+Simple Document scenarios always retain their document workspace. Exports retain
+the optional <code>documentWorkspaceEnabled</code> setting; older installations that do not
+support it reject the field during import.</p>
+</div>
+<div class="paragraph">
 <p>The separate <strong>Categories</strong> workspace manages the category tree, scenario assignments and dashboard presentation. In scenario General settings, choose an optional semantic icon; it changes presentation only, not repository data or permissions.</p>
 </div>
 <div class="paragraph">
@@ -3018,7 +3047,7 @@ acceptance of a particular customer&#8217;s existing infrastructure or authorize
 <div class="title">Important</div>
 </td>
 <td class="content">
-m:n authoring, record-scoped browsing, document-edit linking, creation from a selected record and current-record removal were introduced in configuration version 2 and are retained in the current version-5 format. Enable document editing to expose the picker; additions/removal use the existing document-edit grant. Global document deletion and record cascade workflows remain unavailable pending a verified complete repository-wide cleanup contract. Do not treat authoring as a completed destructive lifecycle workflow.
+m:n authoring, record-scoped browsing, document-edit linking, creation from a selected record and current-record removal were introduced in configuration version 2 and are retained in the current version-6 format. Enable document editing to expose the picker; additions/removal use the existing document-edit grant. Global document deletion and record cascade workflows remain unavailable pending a verified complete repository-wide cleanup contract. Do not treat authoring as a completed destructive lifecycle workflow.
 </td>
 </tr>
 </table>
@@ -3169,7 +3198,7 @@ Name, kind, types and relationship structure are immutable after creation. To ch
 <p>Open General → Overview and expand <strong>Record selection</strong>. Enable the record attributes shown in options and order them with the shared ordering control. Configure searchable record attributes separately, with <strong>equals</strong>, <strong>contains</strong> or <strong>starts with</strong> where compatible with the live type. Text predicates are intended to match case-insensitively and be combined with OR. Numeric/scalar attributes support equality only; unsupported types are rejected.</p>
 </div>
 <div class="paragraph">
-<p>At least one display column and one compatible search column are required. The picker settings are independent of authored record-table columns, sorting and personal column preferences. Record-read permission and record table-field visibility rules still restrict its identifying and searchable values. Known disabled fields retain their authored selector settings but are excluded from effective runtime pickers. Confirmed removed owning fields and their selector references are removed after a successful metadata load; no replacement fields are invented. If required display or search mappings become empty, configure them explicitly before using the picker. Save, export and reload to verify the authored order and search rules. Use current version-5 exports for these fields. Supported version-2/3 imports are upgraded; legacy V1/unversioned imports cannot contain m:n or record-selection settings.</p>
+<p>At least one display column and one compatible search column are required. The picker settings are independent of authored record-table columns, sorting and personal column preferences. Record-read permission and record table-field visibility rules still restrict its identifying and searchable values. Known disabled fields retain their authored selector settings but are excluded from effective runtime pickers. Confirmed removed owning fields and their selector references are removed after a successful metadata load; no replacement fields are invented. If required display or search mappings become empty, configure them explicitly before using the picker. Save, export and reload to verify the authored order and search rules. Use current version-6 exports for these fields. Supported version-2/3 imports are upgraded; legacy V1/unversioned imports cannot contain m:n or record-selection settings.</p>
 </div>
 <div class="paragraph">
 <p>Enable document editing for membership additions, and document creation for creation from a selected
@@ -3306,6 +3335,31 @@ Do not test the recorded cascade policy as an available m:n deletion workflow. S
 <h3 id="content-settings"><a class="anchor" href="#content-settings"></a><a class="link" href="#content-settings">8.7. Content, versions and record deletion</a></h3>
 <div class="paragraph">
 <p>Open <strong>General → TypeDefinitions</strong> and expand the Document <strong>Content</strong> or <strong>Versions</strong> section. Configure original and rendition labels, availability and independent download switches. Choose an available default content element or rendition. Annotation settings belong to the original and are shared by its renditions; default visibility must be disabled when annotations are disabled.</p>
+</div>
+<div class="paragraph">
+<p>For each original, choose <strong>Content when editing</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Editable</strong> is the default. Users with both document-edit and content-edit permission can upload, replace or remove content while editing.</p>
+</li>
+<li>
+<p><strong>Read-only</strong> shows the existing filename, or <em>No content</em> if none is stored, without upload, replacement or removal controls.</p>
+</li>
+<li>
+<p><strong>Hidden in edit form</strong> omits that original&#8217;s field from the edit form.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These choices apply only when editing an existing document, including one that currently has no content. They do not change document creation, viewer visibility, download settings, annotations or generated renditions. Configure viewing and downloads separately. For multiple originals, configure each original independently.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>Change document content</strong> permission is independent of ordinary document editing. Configure it separately for all-document editing and documents inside a record. Without this grant an otherwise editable original is read-only; the grant cannot loosen a Read-only or Hidden policy. Existing configurations retain their behavior on upgrade because the new content-edit rules initially copy the corresponding document-edit rules, including denials. Later changes to either rule are independent.</p>
+</div>
+<div class="paragraph">
+<p>Flex checks content updates again before saving. If access changes while a form is open, use <strong>Keep existing content</strong> to discard staged file changes while retaining permitted metadata edits, then retry. Do not assume that a rejected save changed the stored file. These controls govern Flex interactions. Repository permissions must independently restrict direct ECR API access.</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -3464,7 +3518,7 @@ The source must be an accessible repository document or container type with vali
 <p>For the filter, choose single or multiple selection. Users select individual values and can retain selections across dropdown pages. Forms always select one value.</p>
 </li>
 <li>
-<p>Save the scenario, reload it, and verify the permitted workflow as a normal user. Current version-5 exports retain the mapping and both sets of dropdown settings; existing configurations without these optional fields remain valid.</p>
+<p>Save the scenario, reload it, and verify the permitted workflow as a normal user. Current version-6 exports retain the mapping and both sets of dropdown settings; existing configurations without these optional fields remain valid.</p>
 </li>
 </ol>
 </div>
@@ -3510,7 +3564,7 @@ Imports reject the retired <code>selectAllEnabled</code> property even when it i
 <p>Use <strong>Move up</strong> and <strong>Move down</strong> to order categories among siblings. Category order controls navigation order, not the order of scenarios in the catalog.</p>
 </li>
 <li>
-<p>Under <strong>Scenario assignments</strong>, choose one category for each scenario or leave it <strong>Unassigned</strong>. Hidden scenarios can also be assigned. A parent dashboard filter includes scenarios assigned to its descendants; unassigned scenarios appear under All categories only.</p>
+<p>Under <strong>Scenario assignments</strong>, choose one category for each scenario or leave it <strong>Unassigned</strong>. Hidden scenarios can also be assigned. A parent dashboard filter includes scenarios assigned to its descendants. By default, unassigned scenarios appear under All categories. Disable <strong>Show all categories</strong> to remove that entry and exclude unassigned scenarios from the tree catalog. Existing visible favorites remain available across categories, including unassigned scenarios. Only with tree presentation and that option disabled does a nonblocking notice in this Config UI workspace count all unassigned scenarios, including hidden ones. Assign categories here to make them eligible for the tree catalog. The notice is hidden in flat presentation and when All categories is enabled.</p>
 </li>
 <li>
 <p>Choose <strong>Save all</strong> to persist the shared configuration draft, including any retained scenario or dashboard-presentation edits. Verify the saved dashboard as a normal user.</p>
@@ -3523,7 +3577,7 @@ Imports reject the retired <code>selectAllEnabled</code> property even when it i
 <div class="sect3">
 <h4 id="presentation"><a class="anchor" href="#presentation"></a><a class="link" href="#presentation">8.9.1. Choose shared dashboard presentation</a></h4>
 <div class="paragraph">
-<p>In Categories, choose the tree/category presentation or the flat catalog and then <strong>Save all</strong>. Tree presentation shows category navigation. Flat presentation shows all visible scenarios in configured order without a category filter. Both retain search, favorites, cards/list selection and pagination.</p>
+<p>In Categories, choose the tree/category presentation or the flat catalog and then <strong>Save all</strong>. Tree presentation shows category navigation. The shared <strong>Show all categories</strong> switch is enabled by default and initially selects All categories. Turn it off to automatically select the first available category in configured order instead; no available categories then means an empty catalog. If the selected category becomes unavailable, the dashboard returns to All categories when enabled, or the first available category otherwise. Re-enabling the option retains a valid selected category and offers All categories again. The switch is disabled in flat presentation, retaining its value for a later return to tree presentation. Flat presentation shows all visible scenarios in configured order without a category filter. Both retain search, favorites, cards/list selection and pagination.</p>
 </div>
 <div class="paragraph">
 <p>Choose <strong>Save all</strong> after changing this setting. Category-only and presentation-only saves preserve untouched scenario settings; switching Flat catalog to Categories / tree does not require editing a scenario first. This is an administrator-owned setting for everyone, not a private user preference. Switching to flat retains the category tree, translations and scenario assignments; switching back to tree restores their navigation structure. It also preserves users' favorites and cards/list preferences.</p>
@@ -3585,7 +3639,7 @@ Imports reject the retired <code>selectAllEnabled</code> property even when it i
 <div class="sect3">
 <h4 id="_configuration_transfer_and_legacy_files"><a class="anchor" href="#_configuration_transfer_and_legacy_files"></a><a class="link" href="#_configuration_transfer_and_legacy_files">8.10.2. Configuration transfer and legacy files</a></h4>
 <div class="paragraph">
-<p>Configuration exports use a version-5 envelope with <code>schemaVersion</code>, <code>categories</code>, <code>scenarios</code> and <code>scenarioPresentation</code>. If configured, the optional shared <code>zipDownloads</code> block is retained too; ZIP actions also require enabled surface controls, current business permissions and service availability. An imported file that omits that block preserves the current ZIP settings, while an explicit empty object restores disabled/inherited defaults. Supplied limits must be positive whole numbers and cannot exceed the configured service ceilings. A single-scenario export uses the same envelope, including the full category tree and presentation but only the selected scenario. It is not a bare scenario object or a category-only array. Full configuration export is the appropriate backup for scenarios, their assignments and the shared dashboard layout; neither export includes private dashboard preferences.</p>
+<p>Configuration exports use a version-6 envelope with <code>schemaVersion</code>, <code>categories</code>, <code>scenarios</code> and <code>scenarioPresentation</code>. If configured, the optional shared <code>zipDownloads</code> block is retained too; ZIP actions also require enabled surface controls, current business permissions and service availability. An imported file that omits that block preserves the current ZIP settings, while an explicit empty object restores disabled/inherited defaults. Supplied limits must be positive whole numbers and cannot exceed the configured service ceilings. A single-scenario export uses the same envelope, including the full category tree and presentation but only the selected scenario. It is not a bare scenario object or a category-only array. Full configuration export is the appropriate backup for scenarios, their assignments and the shared dashboard layout; neither export includes private dashboard preferences.</p>
 </div>
 <div class="paragraph">
 <p>To import configuration, use the JSON import action in Scenario configuration. Imports merge by scenario name, keeping unrelated scenarios and categories. Matching names update compatible scenario settings; they do not permit changing immutable structure or conflicting category assignments. Category conflicts abort the import. The complete merged draft must pass schema and live repository validation before it is applied. Review it and save explicitly; import success is not a successful save.</p>
@@ -3594,10 +3648,10 @@ Imports reject the retired <code>selectAllEnabled</code> property even when it i
 <p>An explicit <code>scenarioPresentation</code> in a supported versioned import selects tree or flat. If it is omitted from a supported versioned import, the current draft choice is retained. For a new current-version configuration, omitted presentation defaults to tree.</p>
 </div>
 <div class="paragraph">
-<p>Legacy files containing only <code>{ "scenarios": [&#8230;&#8203;] }</code> or <code>{ "schemaVersion": 1, "scenarios": [&#8230;&#8203;] }</code> are also accepted by this import action. They are converted to v5 with flat presentation before validation, upgrading document-view structure while preserving authored settings. Existing unrelated scenarios and categories remain; an existing scenario&#8217;s conflicting category assignment still prevents import. Unknown fields/versions and mixed legacy/versioned envelopes are rejected. An empty scenario array does not clear the existing configuration. Subsequent exports always use v5.</p>
+<p>Legacy files containing only <code>{ "scenarios": [&#8230;&#8203;] }</code> or <code>{ "schemaVersion": 1, "scenarios": [&#8230;&#8203;] }</code> are also accepted by this import action. They are converted to v6 with flat presentation before validation, upgrading document-view structure while preserving authored settings. Existing unrelated scenarios and categories remain; an existing scenario&#8217;s conflicting category assignment still prevents import. Unknown fields/versions and mixed legacy/versioned envelopes are rejected. An empty scenario array does not clear the existing configuration. Subsequent exports always use v6.</p>
 </div>
 <div class="paragraph">
-<p>Normal saves and new exports use configuration version 5. Full exports preserve categories, scenario category assignments, optional icons and dashboard presentation. Supported legacy V1/unversioned payloads are normalized to flat V5 with an empty category list before merging; this does not clear the draft&#8217;s existing categories or change existing relationship models. The backend upgrades valid stored V1 configuration on startup rather than requiring a reset. A merge retains the current dashboard presentation when a supported versioned import omits that setting.</p>
+<p>Normal saves and new exports use configuration version 6. Full exports preserve categories, scenario category assignments, optional icons and dashboard presentation. Supported legacy V1/unversioned payloads are normalized to flat V6 with an empty category list before merging; this does not clear the draft&#8217;s existing categories or change existing relationship models. The backend upgrades valid stored V1 configuration on startup rather than requiring a reset. A merge retains the current dashboard presentation when a supported versioned import omits that setting.</p>
 </div>
 <div class="paragraph">
 <p>Delete only the intended scenario after reviewing confirmation. Configuration removal does not itself describe a repository data-deletion workflow. Reset replaces configuration with seeded defaults; back up first and use reset only in an explicitly disposable or otherwise authorized environment.</p>
@@ -3730,8 +3784,13 @@ or live-type audit, and ordinary CRUD/draft validation keeps its established beh
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>envelope.schemaVersion</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>envelope.showAllCategories</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>envelope.scenarioPresentation</code></p></td>
@@ -4174,6 +4233,11 @@ or live-type audit, and ordinary CRUD/draft validation keeps its established beh
 <td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>original.updateMode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">editable, readonly, hidden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content.defaultElement</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">identifier</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
@@ -4331,6 +4395,11 @@ or live-type audit, and ordinary CRUD/draft validation keeps its established beh
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>scenario.retention</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">retention</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scenario.documentWorkspaceEnabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
 </tr>
 <tr>
@@ -4581,7 +4650,7 @@ Conditional requirements and live repository validation also apply. Export an ex
 <p>A stale catalog warning retains existing selections. Deployment operators provision read-only discovery credentials and register selectable audiences and typed claim values. Administrators do not select criteria based only on their own identity. Imports validate criteria in both Allow and Deny rules; unsupported criteria must be corrected before saving.</p>
 </div>
 <div class="paragraph">
-<p>Schema v5 exports include the scenario&#8217;s action rules and field overrides, with no discovery credentials, cached catalogs or current-user grants. Supported legacy and released v2 imports upgrade without generating grants. Existing scenarios without mappings deny access after migration: configure initial access and action mappings before rollout. Configuration administration does not automatically grant business access.</p>
+<p>Schema v6 exports include the scenario&#8217;s action rules and field overrides, with no discovery credentials, cached catalogs or current-user grants. Supported older imports preserve effective access by copying existing document-edit selections to equivalent content-edit rules. Existing scenarios without mappings deny access after migration: configure initial access and action mappings before rollout. Configuration administration does not automatically grant business access.</p>
 </div>
 </div>
 <div class="sect2">
@@ -4682,7 +4751,7 @@ action in the other. Shared content and version feature switches remain under Ge
 availability in both. The record summary card has its own field-visibility permissions.</p>
 </div>
 <div class="paragraph">
-<p>Current exports use schema version 5. Supported older imports and stored configurations copy their
+<p>Current exports use schema version 6. Supported older imports and stored configurations copy their
 existing document view settings and permission selections into both document workspaces, retaining
 existing behavior. Subsequent edits are independent. Existing saved table/search preferences initialize
 the new view contexts when no new preferences exist. Record-document preferences are shared across
@@ -4710,7 +4779,7 @@ records within the scenario; the selected record always restricts the document q
 <p>Available and permitted system columns can be exported alongside custom attributes. CSV uses the Download-Service’s native representation when no supported display-format profile is available; a data type alone does not require hiding its column. Display-format differences are described in <a href="#csv-downloads">CSV downloads</a>.</p>
 </div>
 <div class="paragraph">
-<p>Configuration exports and imports preserve <code>csvDownloads</code> in schema version 5. A missing maximum inherits the service ceiling and an omitted warning threshold uses 10,000. There is no format designer, persisted CSV job or download history. See <a href="#csv-downloads">CSV downloads</a> for native saving, mandatory browser fallback, temporary memory use, stored reference IDs, concurrent-data limitations and spreadsheet formula-like text.</p>
+<p>Configuration exports and imports preserve <code>csvDownloads</code> in schema version 6. A missing maximum inherits the service ceiling and an omitted warning threshold uses 10,000. There is no format designer, persisted CSV job or download history. See <a href="#csv-downloads">CSV downloads</a> for native saving, mandatory browser fallback, temporary memory use, stored reference IDs, concurrent-data limitations and spreadsheet formula-like text.</p>
 </div>
 </div>
 </div>
@@ -4768,7 +4837,7 @@ back. There is no resumable operation history or recovery control for these acti
 <td class="content">
 Recycle-bin functionality remains in development until runtime, native-cascade
 and inheritance acceptance is complete. Configuration transfers use the current
-version-5 payload described in <a href="#installation-runtime-reference">Complete runtime configuration reference</a> and
+version-6 payload described in <a href="#installation-runtime-reference">Complete runtime configuration reference</a> and
 <a href="#reference">Import reference</a>. Database migration versions are independent of payload versions.
 </td>
 </tr>
@@ -4883,18 +4952,18 @@ There are no separate view configuration fields for trashed items.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="litigation-configuration"><a class="anchor" href="#litigation-configuration"></a><a class="link" href="#litigation-configuration">8.21. Field source compatibility and payload v5</a></h3>
+<h3 id="litigation-configuration"><a class="anchor" href="#litigation-configuration"></a><a class="link" href="#litigation-configuration">8.21. Field source compatibility and current payload v6</a></h3>
 <div class="paragraph">
-<p>Configuration exports use payload v5. Filter and form rows may retain bounded source identifiers supplied by an installed integration. The ordinary editor does not offer a provider picker. Existing unavailable assignments appear as read-only diagnostics and remain in unrelated edits, copies and exports. The affected scenario cannot execute until its providers are installed or an administrator explicitly repairs the assignments; other scenarios and configuration remain readable.</p>
+<p>Configuration exports use payload v6. Field sources were introduced in payload v5. Filter and form rows may retain bounded source identifiers supplied by an installed integration. The ordinary editor does not offer a provider picker. Existing unavailable assignments appear as read-only diagnostics and remain in unrelated edits, copies and exports. The affected scenario cannot execute until its providers are installed or an administrator explicitly repairs the assignments; other scenarios and configuration remain readable.</p>
 </div>
 <div class="paragraph">
 <p>An unavailable binding cannot be newly assigned, moved or saved under a copied scenario identity. Install the matching integration before saving a copy, or explicitly remove the binding after reviewing its query and form consequences. No filter is silently removed and no source control is silently replaced by an ordinary editable field.</p>
 </div>
 <div class="paragraph">
-<p>Released v2/v3 and standard v4 imports are validated against their original schemas before upgrade to v5. Historical integration-specific v4 imports require the matching strict compatibility module. Without it, import is rejected without changing the draft. Import prepares a draft; it does not save. Save still checks current revisions and backend validation.</p>
+<p>Released v2/v3 and standard v4/v5 imports are validated against their original schemas before upgrade to v6. Historical integration-specific v4 imports require the matching strict compatibility module. Without it, import is rejected without changing the draft. Import prepares a draft; it does not save. Save still checks current revisions and backend validation.</p>
 </div>
 <div class="paragraph">
-<p>Back up configuration and the complete database before upgrading. Deploy compatible v5 backends together. Do not mix v4 and v5 binaries. Returning to old binaries requires restoring the matching pre-upgrade database backup; a binary-only downgrade is unsupported.</p>
+<p>Back up configuration and the complete database before upgrading. Deploy compatible v6 backends together. Do not mix older and v6 binaries. Returning to old binaries requires restoring the matching pre-upgrade database backup; a binary-only downgrade is unsupported.</p>
 </div>
 </div>
 </div>
@@ -4957,7 +5026,7 @@ trash and deletion even when a retention override is granted.</p>
 <div class="sect2">
 <h3 id="_released_configuration_compatibility"><a class="anchor" href="#_released_configuration_compatibility"></a><a class="link" href="#_released_configuration_compatibility">10.1. Released configuration compatibility</a></h3>
 <div class="paragraph">
-<p>Release 0.1.4 uses configuration version 2. ZIP settings belong to version 3. Released version-2 imports retain scenarios, categories, presentation and permissions through an explicit upgrade; files labeled version 2 that contain version-3 ZIP settings are rejected. Stored version-2 and version-3 configurations are validated against their inherited schemas and upgraded automatically to version 5 at startup without resetting data. CSV collection settings require version 4; imports labeled version 2 or 3 that contain these settings are rejected. Authored ZIP settings and scenario permissions are preserved. New exports use version 5 and require a compatible application; importing them into a version-2-only release is unsupported. Database migration numbers are independent of configuration-file versions.</p>
+<p>Release 0.1.4 uses configuration version 2. ZIP settings belong to version 3. Released version-2 imports retain scenarios, categories, presentation and permissions through an explicit upgrade; files labeled version 2 that contain version-3 ZIP settings are rejected. Stored version-2 and version-3 configurations are validated against their inherited schemas and upgraded automatically to version 6 at startup without resetting data. CSV collection settings require version 4; imports labeled version 2 or 3 that contain these settings are rejected. Authored ZIP settings and scenario permissions are preserved. New exports use version 6 and require a compatible application; importing them into a version-2-only release is unsupported. Database migration numbers are independent of configuration-file versions.</p>
 </div>
 </div>
 <div class="sect2">
@@ -4985,7 +5054,7 @@ rights are checked when the form is opened; your own restricted business-field
 access does not silently delete shared mappings.</p>
 </div>
 <div class="paragraph">
-<p>The setting was introduced in payload v4 and remains optional in v5. Existing configurations without it retain
+<p>The setting was introduced in payload v4 and remains optional in v6. Existing configurations without it retain
 their behavior. Older product versions cannot import v4 files containing this new
 property. Do not copy customer-only settings into a product configuration or expect
 an older backend to ignore unsupported fields during rollback.</p>
@@ -5032,7 +5101,7 @@ in a generated link or persist it alongside a link.</p>
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-json" data-lang="json">{
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "categories": [],
   "scenarioPresentation": "tree",
   "scenarios": []
@@ -5452,7 +5521,7 @@ encoded path suffix before setting query parameters.</p>
   });
   if (!response.ok) throw new Error('Configuration unavailable: HTTP ' + response.status);
   const config = await response.json();
-  if (config.schemaVersion !== 5 || !Array.isArray(config.scenarios)) throw new Error('Unsupported configuration');
+  if (config.schemaVersion !== 6 || !Array.isArray(config.scenarios)) throw new Error('Unsupported configuration');
   // Validate the complete schema and required scenario/stage fields in your integration.
   return { config, etag: response.headers.get('ETag') };
 }</code></pre>
@@ -5578,7 +5647,7 @@ is unacceptable. Credentials and access tokens must never appear in either param
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-02 05:46:14 UTC
+Last updated 2026-12-02 10:59:15 UTC
 </div>
 </div>
 </body>
