@@ -3949,6 +3949,9 @@ An arveo service can take the role of an OAuth2.0 <em>resource server</em> and/o
 <li>
 <p>Device Code Flow: Suitable for applications with limited input capabilities like command line apps.</p>
 </li>
+<li>
+<p>Standard token exchange or on-behalf-of flow: Used for machine-to-machine requests in the name of an actual user.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -4048,6 +4051,87 @@ The values to set for the different flows are shown in the following table:</p>
         <span class="na">provider</span><span class="pi">:</span>
           <span class="na">keycloak</span><span class="pi">:</span>
             <span class="na">issuer-uri</span><span class="pi">:</span> <span class="s2">"</span><span class="s">https://keyloak.example.com/realms/MyRealm"</span></code></pre>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_jwt_signature_algorithms"><a class="anchor" href="#_jwt_signature_algorithms"></a><a class="link" href="#_jwt_signature_algorithms">Signature algorithms of JSON web tokens</a></h5>
+<div class="paragraph">
+<p>The <em>arveo</em> services accept JWTs signed with RSA (RS256, RS384, RS512, PS256, PS384, PS512) and with ECDSA (ES256, ES384, ES512) side by side. The signature algorithm is taken from the <code>alg</code> header of the token. The key used to verify the signature is selected by the <code>kid</code> header and must match the algorithm (key type and curve), so a token with an ES256 header is never verified with an RSA key. Tokens signed with symmetric algorithms (HS256, &#8230;&#8203;) and unsigned tokens are always rejected. The same rules apply to OpenID Connect ID tokens.</p>
+</div>
+<div class="paragraph">
+<p>The accepted algorithms can be restricted using Spring Boot&#8217;s property <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code>. The restriction applies to all token validations of a service: access tokens, OpenID Connect ID tokens, the original user token used for impersonation and the tokens of the basic authentication adapter.</p>
+</div>
+<div class="listingblock">
+<div class="title">Restricting the accepted signature algorithms</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">spring</span><span class="pi">:</span>
+  <span class="na">security</span><span class="pi">:</span>
+    <span class="na">oauth2</span><span class="pi">:</span>
+      <span class="na">resourceserver</span><span class="pi">:</span>
+        <span class="na">jwt</span><span class="pi">:</span>
+          <span class="na">jws-algorithms</span><span class="pi">:</span> <span class="s">ES256, RS256</span>   <span class="c1"># default: not set, all asymmetric algorithms are accepted</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If the property is not set, all asymmetric algorithms listed above are accepted. Spring Boot&#8217;s own default (<code>RS256</code> only) is not applied. Applications that do not act as a resource server (OpenID Connect login only) restrict the algorithms of their ID tokens using the same property.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>ECDSA signed tokens require the keys to be loaded from the authentication service, using either <code>spring.security.oauth2.resourceserver.jwt.issuer-uri</code> or <code>spring.security.oauth2.resourceserver.jwt.jwk-set-uri</code>. A local public key configured with <code>spring.security.oauth2.resourceserver.jwt.public-key-location</code> must be an RSA key.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_caching_of_the_authentication_services_keys"><a class="anchor" href="#_caching_of_the_authentication_services_keys"></a><a class="link" href="#_caching_of_the_authentication_services_keys">Caching of the authentication service&#8217;s keys</a></h5>
+<div class="paragraph">
+<p>The public keys of the authentication service (the JSON Web Key Set, JWKS) are fetched once and shared by all token validations of a service:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keys with a known key ID (<code>kid</code>) are served from memory. Shortly before the cached key set expires, it is refreshed in the background, so requests do not have to wait for the authentication service.</p>
+</li>
+<li>
+<p>A token with an unknown key ID, for example after a key rotation, triggers an immediate refresh of the key set. These refreshes are rate-limited, so a flood of tokens with forged key IDs cannot overload the authentication service.</p>
+</li>
+<li>
+<p>A key that was removed from the authentication service is still accepted until the cached key set expires.</p>
+</li>
+<li>
+<p>If the authentication service is not reachable, the last known keys are used for a limited time.</p>
+</li>
+<li>
+<p>When <code>issuer-uri</code> is configured, the issuer&#8217;s metadata is resolved on first use, so the service starts even if the authentication service is not reachable at that time.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The caching behavior can be configured using the following properties (the values shown are the defaults):</p>
+</div>
+<div class="listingblock">
+<div class="title">Configuring the key cache</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">commons</span><span class="pi">:</span>
+  <span class="na">security</span><span class="pi">:</span>
+    <span class="na">oauth2</span><span class="pi">:</span>
+      <span class="na">jwk-set</span><span class="pi">:</span>
+        <span class="na">cache-time-to-live</span><span class="pi">:</span> <span class="s">1h</span>         <span class="c1"># how long a fetched key set is valid</span>
+        <span class="na">refresh-ahead-time</span><span class="pi">:</span> <span class="s">1m</span>         <span class="c1"># background refresh before expiry, 0 disables it</span>
+        <span class="na">min-refresh-interval</span><span class="pi">:</span> <span class="s">30s</span>      <span class="c1"># rate limit for refreshes caused by unknown key IDs</span>
+        <span class="na">refresh-timeout</span><span class="pi">:</span> <span class="s">15s</span>           <span class="c1"># how long requests wait for a running refresh</span>
+        <span class="na">outage-tolerance</span><span class="pi">:</span> <span class="s">4h</span>           <span class="c1"># keep the last known keys while the authentication service is down, 0 disables it</span>
+        <span class="na">connect-timeout</span><span class="pi">:</span> <span class="s">10s</span>
+        <span class="na">read-timeout</span><span class="pi">:</span> <span class="s">10s</span></code></pre>
+</div>
 </div>
 </div>
 </div>
@@ -4191,7 +4275,10 @@ The external ID used in the mapping is read from the subject claim of the token 
 <p>Keycloak is the recommended authentication and authorization service to be used for <em>arveo</em>. Setup and configuration is covered by the <a href="https://www.keycloak.org/documentation">Keycloak documentation</a>. This section contains some best practices and recommendations.</p>
 </div>
 <div class="paragraph">
-<p>Keycloak uses realms to separate environments. It is recommended to create a separate realm for <em>arveo</em>. The signature algorithm used for the tokens should be RS256, which currently is the default value in Keycloak.</p>
+<p>Keycloak uses realms to separate environments. It is recommended to create a separate realm for <em>arveo</em>. The tokens can be signed with RS256, which currently is the default value in Keycloak, or with ECDSA (for example ES256), see <a href="#_jwt_signature_algorithms">signature algorithms</a>.</p>
+</div>
+<div class="paragraph">
+<p>To sign tokens with ECDSA, add a key provider of type <code>ecdsa-generated</code> to the realm (<em>Realm settings</em> &#8594; <em>Keys</em> &#8594; <em>Providers</em>). Then set either the realm&#8217;s <em>Default signature algorithm</em> or the client&#8217;s <em>Access token signature algorithm</em> and <em>ID token signature algorithm</em> (in the client&#8217;s advanced settings) to <code>ES256</code>.</p>
 </div>
 <div class="paragraph">
 <p>Access to the services and client applications can be controlled by Keycloak clients. Each client should be used for one service or client application. For example, a separate client for service-to-service communication should be created. This must be a confidential client (requiring a client secret) that does only support the <code>client_credentials</code> flow. A client for application-to-service communication does not need to be confidential and should support the <code>authorization_code</code> and/or the <code>resource_owner_password</code> flow.</p>
@@ -4305,6 +4392,12 @@ For example, the client might have requested a rendition which had to be generat
 </li>
 <li>
 <p>Are required authorities contained in the <code>authorities</code> and/or the <code>scope</code> claim?</p>
+</li>
+<li>
+<p>Is the signature algorithm of the token (<code>alg</code> header) accepted? ECDSA signed tokens (e.g. ES256) are rejected if <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code> is restricted to RSA, or if the service uses a local public key (<code>public-key-location</code>).</p>
+</li>
+<li>
+<p>Was the signing key rotated recently? Tokens with an unknown key ID trigger a refresh of the cached keys, but these refreshes are rate-limited by <code>commons.security.oauth2.jwk-set.min-refresh-interval</code>.</p>
 </li>
 </ul>
 </div>
@@ -19203,10 +19296,13 @@ referenced content element or the expiration date of the link. The <em>arveo</em
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-This feature must be activated by configuring a keystore containing an RSA keypair that will be used to sign the links.
+This feature must be activated by configuring a keystore containing an EC or RSA keypair that will be used to sign the links.
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>The signature algorithm depends on the key type: <code>SHA256withECDSA</code> is used for EC keys, and <code>SHA256withRSA</code> is used for RSA keys.</p>
 </div>
 <div class="paragraph">
 <p>The configuration options are listed <a href="#_ecr_server_content-access-tokens">here</a>.</p>
@@ -27389,8 +27485,22 @@ AWS S3</p></td>
 <div class="paragraph">
 <p><strong class="big">New Features</strong></p>
 </div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1985: arveo services accept JWTs signed with ECDSA (ES256, ES384, ES512) next to RSA. The accepted signature algorithms can be restricted with <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code>, which applies to all token validations including OpenID Connect ID tokens. The JWK set of the authentication service is cached and shared by all token validations (<code>commons.security.oauth2.jwk-set.*</code>).</p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p><strong class="big">Changes</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1986: Content access tokens can now be signed using SHA256withECDSA signatures.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
 <p><strong class="big">Bug Fixes</strong></p>
@@ -29968,7 +30078,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 02:55:52 UTC
+Last updated 2026-12-03 04:16:23 UTC
 </div>
 </div>
 <style>
