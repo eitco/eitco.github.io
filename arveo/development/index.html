@@ -513,7 +513,7 @@ a, a:hover, a:focus {
 <li><a href="#compatibility-list">Compatibility List</a></li>
 <li><a href="#release-notes">Release Notes</a>
 <ul class="sectlevel3">
-<li><a href="#_release_notes_28_4_1_snapshot_december_02_2026">Release notes 28.4.1-SNAPSHOT (December 02, 2026)</a></li>
+<li><a href="#_release_notes_28_4_1_snapshot_december_03_2026">Release notes 28.4.1-SNAPSHOT (December 03, 2026)</a></li>
 <li><a href="#_release_notes_28_4_0_november_25_2026">Release notes 28.4.0 (November 25, 2026)</a></li>
 <li><a href="#_release_notes_28_3_1_november_17_2026">Release notes 28.3.1 (November 17, 2026)</a></li>
 <li><a href="#_release_notes_28_3_0_november_10_2026">Release notes 28.3.0 (November 10, 2026)</a></li>
@@ -11254,6 +11254,48 @@ in detail in the Open Telemetry documentation.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the OAuth2 client will forward the bearer token from the current request context for subsequent requests to other services. If no request context is available of if the request context does not contain a bearer token, the client will retrieve a new token using the configured client registration.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.cache-time-to-live</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a fetched JWK set stays valid. This also limits how long a key that was removed from the identity provider is still accepted.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1h</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.connect-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connect timeout for requests to the JWK set and the discovery endpoint.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.min-refresh-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum time between two refreshes of the JWK set. Protects the identity provider against floods of tokens with unknown key IDs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>30s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.outage-tolerance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long the last known JWK set is still used if the identity provider is not reachable. Set to zero to disable.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>4h</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.read-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read timeout for requests to the JWK set and the discovery endpoint.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.refresh-ahead-time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The JWK set is refreshed in the background this long before it expires.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.refresh-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long concurrent requests wait for a running refresh of the JWK set.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>15s</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">jwt-converter.scope-authority-prefix</p></td>
@@ -27340,7 +27382,7 @@ AWS S3</p></td>
 <div class="sect2">
 <h3 id="release-notes"><a class="anchor" href="#release-notes"></a><a class="link" href="#release-notes">Release Notes</a></h3>
 <div class="sect3">
-<h4 id="_release_notes_28_4_1_snapshot_december_02_2026"><a class="anchor" href="#_release_notes_28_4_1_snapshot_december_02_2026"></a><a class="link" href="#_release_notes_28_4_1_snapshot_december_02_2026">Release notes 28.4.1-SNAPSHOT (December 02, 2026)</a></h4>
+<h4 id="_release_notes_28_4_1_snapshot_december_03_2026"><a class="anchor" href="#_release_notes_28_4_1_snapshot_december_03_2026"></a><a class="link" href="#_release_notes_28_4_1_snapshot_december_03_2026">Release notes 28.4.1-SNAPSHOT (December 03, 2026)</a></h4>
 <details>
 <summary class="title">Details</summary>
 <div class="content">
@@ -29926,7 +29968,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-02 15:00:22 UTC
+Last updated 2026-12-03 02:55:52 UTC
 </div>
 </div>
 <style>
