@@ -494,6 +494,7 @@ a, a:hover, a:focus {
 <li><a href="#_before_events">Before-Events</a></li>
 <li><a href="#_on_events">On-Events</a></li>
 <li><a href="#_after_events">After-Events</a></li>
+<li><a href="#_import_with_history_events">Import-With-History-Events</a></li>
 <li><a href="#_listening_to_events">Listening to events</a></li>
 <li><a href="#_forwarding_events_to_a_message_queue">Forwarding events to a message queue</a></li>
 <li><a href="#integration-service">Enterprise Integration Service</a></li>
@@ -12322,6 +12323,36 @@ in detail in the Open Telemetry documentation.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-delete.relation-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send relation events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.container-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send container events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.document-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send document events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.folder-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send folder events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.meta-data-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send meta-data events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.relation-queue-names</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send relation events to.</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -25815,6 +25846,9 @@ type and will assign a random name to the uploaded file.
 <p>Delete</p>
 </li>
 <li>
+<p>Import with version history</p>
+</li>
+<li>
 <p>Retention prolongation</p>
 </li>
 <li>
@@ -25871,6 +25905,53 @@ transaction will be aborted.</p>
 information about the result of a change. If a synchronous event listener throws an exception the change will not be omitted,
 and the transaction will not be aborted. The call itself however will fail while actually being successful.
 Thus, it is considered good practice to define listeners for after events as asynchronous.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_import_with_history_events"><a class="anchor" href="#_import_with_history_events"></a><a class="link" href="#_import_with_history_events">Import-With-History-Events</a></h4>
+<div class="paragraph">
+<p>Importing an entity with its complete version history (<code>importEntityWithHistory</code>) publishes its own events. They
+are published once for the complete version history, not for each imported version. No create events are published
+for an import. The events are available for documents, containers, folders and relations. Meta data entities are not
+versioned and cannot be imported with a version history.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Published</th>
+<th class="tableblock halign-left valign-top">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BeforeImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Before the entity is imported, within the same transaction.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type definition and the inputs of all versions to import, ordered by version number (oldest version first).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OnImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">After the entity was imported, within the same transaction.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type definition, the inputs of all imported versions, the ID of the imported entity and the IDs of all imported
+versions by their version number.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AfterImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">After the transaction importing the entity was committed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The same content as the <code>OnImportWithHistory&lt;Kind&gt;Event</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>&lt;Kind&gt;</code> is one of <code>Document</code>, <code>Container</code>, <code>Folder</code> or <code>Relation</code>, e.g.
+<code>de.eitco.ecr.event.document.after.AfterImportWithHistoryDocumentEvent</code>. The common base classes
+<code>BeforeImportWithHistoryEntityEvent</code>, <code>OnImportWithHistoryEntityEvent</code> and <code>AfterImportWithHistoryEntityEvent</code> in the
+package <code>de.eitco.ecr.event.entity</code> can be used to listen to imports of all entity kinds.</p>
 </div>
 </div>
 <div class="sect3">
@@ -26026,6 +26107,15 @@ The following example configuration shows how to forward all available events to
             <span class="pi">-</span> <span class="s">ecr-after-litigation-hold-folder-events</span>
           <span class="na">relationQueueNames</span><span class="pi">:</span>
             <span class="pi">-</span> <span class="s">ecr-after-litigation-hold-relation-events</span>
+        <span class="na">afterImportWithHistory</span><span class="pi">:</span>
+          <span class="na">containerQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-container-events</span>
+          <span class="na">documentQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-document-events</span>
+          <span class="na">folderQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-folder-events</span>
+          <span class="na">relationQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-relation-events</span>
         <span class="na">afterCreateContentQueueNames</span><span class="pi">:</span>
             <span class="pi">-</span> <span class="s">ecr-after-create-content-events</span>
         <span class="na">afterReadContentQueueNames</span><span class="pi">:</span>
@@ -27487,6 +27577,9 @@ AWS S3</p></td>
 </div>
 <div class="ulist">
 <ul>
+<li>
+<p>ECR-1969: Importing an entity with its complete version history now publishes <code>BeforeImportWithHistory</code>, <code>OnImportWithHistory</code> and <code>AfterImportWithHistory</code> events for documents, containers, folders and relations. The events are published once for the whole version history. The after events can be forwarded to message queues using the new configuration <code>ecr.server.messaging.forwarding.afterImportWithHistory</code>.</p>
+</li>
 <li>
 <p>ECR-1985: arveo services accept JWTs signed with ECDSA (ES256, ES384, ES512) next to RSA. The accepted signature algorithms can be restricted with <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code>, which applies to all token validations including OpenID Connect ID tokens. The JWK set of the authentication service is cached and shared by all token validations (<code>commons.security.oauth2.jwk-set.*</code>).</p>
 </li>
@@ -30078,7 +30171,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-04 02:52:47 UTC
+Last updated 2026-12-04 10:38:59 UTC
 </div>
 </div>
 <style>
