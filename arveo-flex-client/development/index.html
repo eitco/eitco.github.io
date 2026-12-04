@@ -1227,7 +1227,7 @@ Unsaved editor changes must be resolved before leaving through in-app navigation
 <p>If dashboard preferences cannot be restored, use <strong>Retry loading preferences</strong>. Changes remain pending until restoration succeeds, so they do not replace preferences that could not be loaded. If saving fails, use <strong>Retry saving dashboard preferences</strong>. A warning means the latest choices are not confirmed as saved; it does not prevent opening a scenario.</p>
 </div>
 <div class="paragraph">
-<p>A one-stage scenario opens a document list. A two-stage scenario first opens a record list; selecting a record opens its documents. The selected record scopes child searches and creation. Confirm the parent before modifying documents. In a Record scenario, an administrator can hide the separate Documents view. Its direct links then return to the record overview; documents within each record remain available. Recycle Bin and Litigation use their own availability settings.</p>
+<p>A one-stage scenario opens a document list. A two-stage scenario first opens a record list; selecting a record in the ordinary Records view opens its documents. The selected record scopes child searches and creation. Confirm the parent before modifying documents. In a Record scenario, an administrator can hide the separate Documents view. Its direct links then return to the record overview; documents within each record remain available. Recycle Bin and Litigation use their own availability settings.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1604,6 +1604,21 @@ unconfirmed operations do not show a success notification; review the results an
 refresh the list before retrying.</p>
 </div>
 <div class="paragraph">
+<p>In the Recycle Bin, clicking or activating a record row with the keyboard keeps you
+in the current view. It does not open the record or its sidebar summary and version
+history. Use the permitted row actions, or select records or documents with their
+checkboxes to restore or permanently delete them together. These selected-row
+actions require every selected item to be loaded, trashed and eligible for the
+requested operation. If the selection is no longer available or eligible, refresh
+it before confirming. The Recycle Bin does not offer creation or a selected-row
+Trash action. Document opening is unchanged.</p>
+</div>
+<div class="paragraph">
+<p>In ordinary document lists that include active and trashed items, selected-row
+Trash and Restore act on the eligible subset of the selection. An action is omitted
+when no selected item is eligible. Review the affected items before confirming.</p>
+</div>
+<div class="paragraph">
 <p>Permanent deletion still requires its own confirmation and cannot be undone.
 For the existing active-record deletion workflow, one-to-many cascade deletion
 removes children; disabling it unlinks children, and mandatory foreign keys require
@@ -1926,7 +1941,7 @@ action automatically. After an uncertain failure, refresh and inspect current
 protection before retrying.</p>
 </div>
 <div class="paragraph">
-<p>The Litigation navigation entry lists held records and documents when enabled and authorized. Viewing this list does not grant permission to change holds. Held items in the recycle bin require the usual recycle-bin visibility permissions.</p>
+<p>The Litigation navigation entry lists held records and documents when enabled and authorized. Clicking or activating a record row with the keyboard keeps you in Litigation; it does not open the record or its sidebar summary and version history. Use the permitted row or selected-row actions to manage holds and retention. Litigation lists offer neither creation nor selected-row Trash, Restore or permanent deletion. Viewing this list does not grant permission to change holds. Held items in the recycle bin require the usual recycle-bin visibility permissions.</p>
 </div>
 <div class="paragraph">
 <p>Your administrator can require an additional permission to edit held items. This includes metadata, relationships, content, versions and annotations; ordinary edit permissions still apply.</p>
@@ -2997,7 +3012,7 @@ acceptance of a particular customer&#8217;s existing infrastructure or authorize
 <p>Save diagnostics remain visible when moving between administration pages. Inspect each listed scenario, configuration path and reason, then use its scenario link to repair it. A changed draft or type definition marks the earlier diagnostics as stale. A validation rejection before submission made no write; a revision conflict requires comparing and reconciling changes. If a submitted write loses its response, its outcome is unknown and further saves in that editing session are blocked. Export both states, compare them, reload the application and reapply only outstanding changes. A matching backend snapshot cannot identify which actor wrote it.</p>
 </div>
 <div class="paragraph">
-<p>Use <strong>Export all</strong> on the configuration overview (or <strong>Export</strong> in a scenario footer) for the persisted backend configuration. Its filename identifies the collection revision and retrieval time. A failed read does not offer a cached copy. <strong>Export complete draft</strong> on the configuration overview (or <strong>Export draft</strong> in a scenario footer) preserves current authored edits, including invalid values, without validating or saving them. The overview includes the entire draft; a scenario export includes only that scenario and the current shared settings. After a failed attempt, <strong>Download failed-attempt draft</strong> preserves the authoring snapshot at that attempt, separately from later edits. Draft filenames identify capture time and editing-baseline revision; an item attempt is scoped to the selected scenario even though its recovery snapshot retains all open drafts. These downloads never discard edits, accept new editing revisions or replace the baseline. Keep exported configuration in an appropriate protected location.</p>
+<p>Use <strong>Export all</strong> on the configuration overview (or <strong>Export</strong> in a scenario footer) for the persisted backend configuration. Its filename identifies the collection revision and retrieval time. A failed read does not offer a cached copy. <strong>Export complete draft</strong> on the configuration overview (or <strong>Export draft</strong> in a scenario footer) preserves current authored edits, including invalid values, without validating or saving them. The overview includes the entire draft; a scenario export includes only that scenario and the current shared settings. After a failed save, use the existing draft export to preserve the current authored state, including subsequent edits. The error summary no longer offers a separate failed-attempt snapshot download. It retains the attempt time, original technical messages and paths, scenario links and any request reference; a stale-attempt notice identifies diagnostics from before later edits. Draft filenames identify capture time and editing-baseline revision. These downloads never discard edits, accept new editing revisions or replace the baseline. Keep exported configuration in an appropriate protected location.</p>
 </div>
 <div class="paragraph">
 <p>Customer appearance is managed in Workspace, separately from Flex scenario configuration. A Workspace administrator manages the published theme and system/light/dark selection under <strong>Settings → Preferences → Appearance</strong>. Flex administration receives the same published appearance as scenario pages; configuration-administrator rights in Flex do not grant Workspace appearance-administration rights. There is no separate Branding page or theme import in Flex. If Flex displays an appearance-loading warning, <strong>Retry</strong> requests the current Workspace appearance without saving the configuration draft.</p>
@@ -3334,7 +3349,7 @@ Do not test the recorded cascade policy as an available m:n deletion workflow. S
 <div class="sect2">
 <h3 id="content-settings"><a class="anchor" href="#content-settings"></a><a class="link" href="#content-settings">8.7. Content, versions and record deletion</a></h3>
 <div class="paragraph">
-<p>Open <strong>General → TypeDefinitions</strong> and expand the Document <strong>Content</strong> or <strong>Versions</strong> section. Configure original and rendition labels, availability and independent download switches. Choose an available default content element or rendition. Annotation settings belong to the original and are shared by its renditions; default visibility must be disabled when annotations are disabled.</p>
+<p>Open <strong>General → TypeDefinitions</strong> and expand the Document <strong>Content</strong> or <strong>Versions</strong> section. Configure original and rendition labels, availability and independent download switches. Choose an available default content element or rendition. Annotation settings belong to the original and are shared by its renditions; default visibility must be disabled when annotations are disabled. At least one content element must remain available: the last availability switch is disabled with an explanation beside it. Disabling the current default automatically selects the first remaining available element in display order and announces the new default, without a confirmation dialog. Originals and renditions remain independently available; download, annotation, update-mode and label settings are preserved. The default picker lists only available elements. Existing invalid imported drafts require explicit correction; enabling an element does not silently replace an invalid default. Types without content elements retain their existing behavior.</p>
 </div>
 <div class="paragraph">
 <p>For each original, choose <strong>Content when editing</strong>:</p>
@@ -5647,7 +5662,7 @@ is unacceptable. Credentials and access tokens must never appear in either param
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 05:45:08 UTC
+Last updated 2026-12-04 05:33:54 UTC
 </div>
 </div>
 </body>
