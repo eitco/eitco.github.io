@@ -8096,8 +8096,10 @@ script is executed. The following two parameters are set:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml"><span class="na">system</span><span class="pi">:</span>
-  <span class="na">maintenanceMode</span><span class="pi">:</span> <span class="no">true</span></code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">ecr</span><span class="pi">:</span>
+  <span class="na">server</span><span class="pi">:</span>
+    <span class="na">system</span><span class="pi">:</span>
+      <span class="na">maintenanceMode</span><span class="pi">:</span> <span class="no">true</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -8105,9 +8107,11 @@ script is executed. The following two parameters are set:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml"><span class="na">system</span><span class="pi">:</span>
-  <span class="na">terminateAfterCreation</span><span class="pi">:</span> <span class="no">true</span>
-  <span class="na">updateSchema</span><span class="pi">:</span> <span class="no">true</span></code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">ecr</span><span class="pi">:</span>
+  <span class="na">server</span><span class="pi">:</span>
+    <span class="na">system</span><span class="pi">:</span>
+      <span class="na">terminateAfterCreation</span><span class="pi">:</span> <span class="no">true</span>
+      <span class="na">updateSchema</span><span class="pi">:</span> <span class="no">true</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -8125,7 +8129,7 @@ by one single <em>arveo</em> instance to avoid race conditions. The recommended 
 <p>If required: Update to a newer <em>arveo</em> version</p>
 </li>
 <li>
-<p>Enable maintenance mode by setting system.maintenanceMode: true in the configuration</p>
+<p>Enable maintenance mode by setting <code>ecr.server.system.maintenanceMode: true</code> in the configuration</p>
 </li>
 <li>
 <p>Start one single <em>arveo</em> instance and wait for it to shut down after the schema was updated</p>
@@ -8140,15 +8144,20 @@ by one single <em>arveo</em> instance to avoid race conditions. The recommended 
 </div>
 <div class="paragraph">
 <p>The database schema of an existing system can be changed by adapting the type definition classes and restarting the
-repository service with the setting <code>arveo.server.system.maintenance-mode=true</code>. The service will update the database
+repository service with the setting <code>ecr.server.system.maintenance-mode=true</code>. The service will update the database
 schema and shut down once the update is finished. It will not accept requests while the schema is updated.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="_supported_schema_changes"><a class="anchor" href="#_supported_schema_changes"></a><a class="link" href="#_supported_schema_changes">Supported schema changes</a></h4>
 <div class="paragraph">
-<p>The following list contains the supported schema changes. Note that some changes like removing an attribute or adding
-constraints might not be possible when the existing data or existing constraints might be violated by the change.</p>
+<p>A schema update never deletes data. The tables of a type definition that is no longer registered are ignored by the
+service, but they are not dropped. The same applies to the column of a removed attribute. If such tables or columns
+are to be removed from the database, this has to be done manually.</p>
+</div>
+<div class="paragraph">
+<p>The following list contains the supported schema changes. Note that some changes like adding constraints might not
+be possible when the existing data would violate them.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -8156,7 +8165,8 @@ constraints might not be possible when the existing data or existing constraints
 <p>Adding a new attribute.</p>
 </li>
 <li>
-<p>Removing an existing attribute. Note that the column will be dropped from the schema.</p>
+<p>Removing an existing attribute. The column is not dropped from the schema. The service ignores it from then on. If
+the column has a not-null constraint, the constraint is removed. The values stored so far stay in the table.</p>
 </li>
 <li>
 <p>Adding and removing indexes as well as changing index properties.</p>
@@ -8201,13 +8211,13 @@ constraints might not be possible when the existing data or existing constraints
 <div class="sect3">
 <h4 id="_checking_for_schema_changes"><a class="anchor" href="#_checking_for_schema_changes"></a><a class="link" href="#_checking_for_schema_changes">Checking for schema changes</a></h4>
 <div class="paragraph">
-<p>By setting the properties <code>arveo.server.system.maintenanceMode</code> and <code>arveo.server.system.logSchemaChanges</code> to true,
+<p>By setting the properties <code>ecr.server.system.maintenanceMode</code> and <code>ecr.server.system.logSchemaChanges</code> to true,
 the system will start up, check for required schema changes, write them to a special log file, and shut down again.
 The database schema will not be changed. This makes it possible to check for unsupported changes to the schema before
 performing the actual schema update.</p>
 </div>
 <div class="paragraph">
-<p>The directory used to store the schema update log can be specified using the property <code>arveo.server.system.schemaChangeLogDirectory</code>.
+<p>The directory used to store the schema update log can be specified using the property <code>ecr.server.system.schemaChangeLogDirectory</code>.
 The default value is <code>logs</code>. The contents of the file will look like the following example:</p>
 </div>
 <div class="listingblock">
@@ -30171,7 +30181,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-07 11:01:08 UTC
+Last updated 2026-12-07 11:56:17 UTC
 </div>
 </div>
 <style>
