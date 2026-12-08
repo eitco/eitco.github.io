@@ -27619,6 +27619,9 @@ AWS S3</p></td>
 <li>
 <p>ECR-1998: Fixed batch updates that applied changes to the wrong entities: the rows returned by the database were matched to the batch entries by their position, but the database does not guarantee their order, and entities that did not exist (anymore) were silently skipped, which shifted all following entries. Depending on the query plan, a batch update could fail with a violation of the unique constraint <code>&lt;table&gt;_v_u_c</code> of the version table, create versions or store content and full-text data for the wrong entity, move documents to the wrong folder, pass wrong values to inheriting entities, return the updated entities in a different order than requested, or mark current content elements of another document for deletion, so that their content could be lost. The rows are now matched by id, and a batch update that contains an entity that does not exist fails with a not-found error.</p>
 </li>
+<li>
+<p>ECR-1999: Fixed renaming a folder without changing its parent: the folder and its subfolders were linked under the root folder in the folder structure, although the folder still reported its old parent. As a result, they were missing in the child and descendant searches of the parent, were not deleted together with the parent, and the new name was checked for uniqueness against the folders at root instead of the other folders in the parent, so that a rename to the name of a sibling was accepted while a root folder with the new name could no longer be created. A rename now keeps the folder in its parent folder. Folders that were renamed before this fix remain linked under the root folder until they are moved to their parent again.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30184,7 +30187,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-08 15:01:18 UTC
+Last updated 2026-12-08 17:21:39 UTC
 </div>
 </div>
 <style>
