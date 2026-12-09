@@ -27637,6 +27637,9 @@ AWS S3</p></td>
 <li>
 <p>ECR-2004: Fixed the import of entities with their version history: the current entity got the version number 1 instead of the number of the last imported version. Reading the entity returned the wrong version number, and every update that creates a new version, as well as overwriting the current version, failed with a violation of the unique constraint <code>&lt;table&gt;_v_u_c</code> of the version table, so that an imported entity could not be changed in a versioned attribute anymore. The current entity now gets the version number of the last imported version. Entities imported before this fix keep the wrong version number and must be repaired in the database by setting <code>version_number</code> in the main table to the <code>version_number</code> of the version table row referenced by <code>version_id</code>.</p>
 </li>
+<li>
+<p>ECR-2006: Fixed folder updates executed as a batch, for example through the batch API without an update counter or the SDK method that updates several folders at once: a new parent or name was only stored on the folder itself, but not in the folder structure. A moved folder therefore was still found in the child and descendant searches of its old parent and not in those of the new one, and it was deleted together with its old parent. The name of a renamed or moved folder was not checked for uniqueness among the other folders in its parent, and moving a folder into its own subfolders was not rejected. Batch updates of folders now update the folder structure like single updates, reject name collisions and circles, and require write access to the new parent folders. Folders that were moved or renamed by a batch update before this fix keep their old position and name in the folder structure until they are updated again with their current parent and name.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30202,7 +30205,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 13:42:02 UTC
+Last updated 2026-12-09 14:43:14 UTC
 </div>
 </div>
 <style>
