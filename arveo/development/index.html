@@ -27622,6 +27622,18 @@ AWS S3</p></td>
 <li>
 <p>ECR-1999: Fixed renaming a folder without changing its parent: the folder and its subfolders were linked under the root folder in the folder structure, although the folder still reported its old parent. As a result, they were missing in the child and descendant searches of the parent, were not deleted together with the parent, and the new name was checked for uniqueness against the folders at root instead of the other folders in the parent, so that a rename to the name of a sibling was accepted while a root folder with the new name could no longer be created. A rename now keeps the folder in its parent folder. Folders that were renamed before this fix remain linked under the root folder until they are moved to their parent again.</p>
 </li>
+<li>
+<p>ECR-2000: Fixed deleting folders with subfolders: the subfolders were deleted without the retention, litigation hold and access checks that apply when they are deleted directly. Deleting a folder could therefore delete subfolders that the current user is not allowed to delete or must not even see, a subfolder within its retention period could not be deleted even by users with the privileged delete authority, no delete events were published for the subfolders, and documents filed in a deleted folder kept a filing to the folder that did not exist anymore. A folder is now only deleted if all its subfolders may be deleted, otherwise the delete fails with the error a direct delete of the subfolder would raise and nothing is deleted. Delete events are published for the deleted subfolders, and the documents filed in deleted folders are kept, but are not filed anymore.</p>
+</li>
+<li>
+<p>ECR-2001: Fixed overwrites by selector that gave every matched document the content id of the new content: the content was stored once for the first document, but its content id was also written into all other matched documents, so that purging or overwriting one of them could delete a binary the other documents still referenced. An overwrite with new content now fails with a content batch update error if the selector matches more than one document, like an update does, and every matched document is overwritten separately, so that removing a content element by selector only affects the content elements of each document itself.</p>
+</li>
+<li>
+<p>ECR-2002: Fixed document updates and overwrites that ignored content references: an update, overwrite or batch update whose input carried new content only as content references (a TUS upload or the content of another document or version) succeeded without changing the content, so the new version kept the content of the previous one, the referenced streams were not consumed and the TUS upload was not removed. As a consequence, cloning a document including its version history gave every version of the clone the content of the first version. Content references are now treated exactly like uploaded content, including full-text extraction and rendition creation for the referenced content elements.</p>
+</li>
+<li>
+<p>ECR-2003: Fixed batch overwrites (<code>overwriteEntities</code> of the batch API) that ignored whether the type definition allows overwriting: entities of types without <code>@OverwriteAllowed</code> were overwritten in place, so the previous state of their current version was lost. A batch overwrite that contains an entity of such a type now fails with an <code>OverwriteNotAllowedException</code> and does not change any entity of the batch, like the overwrite of a single entity.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30187,7 +30199,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 03:04:08 UTC
+Last updated 2026-12-09 08:14:00 UTC
 </div>
 </div>
 <style>
