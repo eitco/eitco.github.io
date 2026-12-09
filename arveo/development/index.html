@@ -27640,6 +27640,9 @@ AWS S3</p></td>
 <li>
 <p>ECR-2006: Fixed folder updates executed as a batch, for example through the batch API without an update counter or the SDK method that updates several folders at once: a new parent or name was only stored on the folder itself, but not in the folder structure. A moved folder therefore was still found in the child and descendant searches of its old parent and not in those of the new one, and it was deleted together with its old parent. The name of a renamed or moved folder was not checked for uniqueness among the other folders in its parent, and moving a folder into its own subfolders was not rejected. Batch updates of folders now update the folder structure like single updates, reject name collisions and circles, and require write access to the new parent folders. Folders that were moved or renamed by a batch update before this fix keep their old position and name in the folder structure until they are updated again with their current parent and name.</p>
 </li>
+<li>
+<p>ECR-2007: Fixed the relation counters of the parent and child entities when relations are moved to other entities: a batch update that changed the parent or the child of a relation did not adjust the counters, so that the previous entities kept counting the relation and the new entities did not count it. In addition, two concurrent updates that moved the same relation could both decrement the counter of the original entity. A batch update now moves the counts from the previous to the new entities like a single update, concurrent updates of the same relation no longer use an outdated previous entity, and a batch update fails like a single update if the new parent or child cannot be read by the current user. Counters that drifted before this fix are not corrected. Also fixed batch updates without an update counter of entities whose type definition uses optimistic locking, which failed with a constraint violation instead of incrementing the update counter.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30205,7 +30208,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 14:43:14 UTC
+Last updated 2026-12-09 15:37:00 UTC
 </div>
 </div>
 <style>
