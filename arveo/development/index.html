@@ -27634,6 +27634,9 @@ AWS S3</p></td>
 <li>
 <p>ECR-2003: Fixed batch overwrites (<code>overwriteEntities</code> of the batch API) that ignored whether the type definition allows overwriting: entities of types without <code>@OverwriteAllowed</code> were overwritten in place, so the previous state of their current version was lost. A batch overwrite that contains an entity of such a type now fails with an <code>OverwriteNotAllowedException</code> and does not change any entity of the batch, like the overwrite of a single entity.</p>
 </li>
+<li>
+<p>ECR-2004: Fixed the import of entities with their version history: the current entity got the version number 1 instead of the number of the last imported version. Reading the entity returned the wrong version number, and every update that creates a new version, as well as overwriting the current version, failed with a violation of the unique constraint <code>&lt;table&gt;_v_u_c</code> of the version table, so that an imported entity could not be changed in a versioned attribute anymore. The current entity now gets the version number of the last imported version. Entities imported before this fix keep the wrong version number and must be repaired in the database by setting <code>version_number</code> in the main table to the <code>version_number</code> of the version table row referenced by <code>version_id</code>.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30199,7 +30202,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 08:14:00 UTC
+Last updated 2026-12-09 09:31:38 UTC
 </div>
 </div>
 <style>
