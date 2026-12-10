@@ -504,6 +504,56 @@ the Camel routes. In the following example, three CSV import routes and one file
 <a href="https://camel.apache.org/components/next/file-component.html">Camel documentation</a> contains information about the available
 parameters for the file endpoint as well as the other available endpoints.</p>
 </div>
+<div class="sect3">
+<h4 id="_idempotent_routes">Idempotent import routes</h4>
+<div class="paragraph">
+<p>All import routes that read from a file based Camel component (<code>file</code>, <code>ftp</code>, <code>ftps</code> and <code>sftp</code>) are idempotent by
+default. If the configured URI does not contain the <code>idempotent</code> parameter, the service appends <code>idempotent=true</code>.
+An explicitly configured value is always kept, so the behavior can be disabled with <code>idempotent=false</code>:</p>
+</div>
+<div class="listingblock">
+<div class="title">disabling the idempotent consumer</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">universal-import-service:
+  saperion:
+    saperion-import-1:
+      uri: "file:///data/import/saperion?antInclude=*.json&amp;moveFailed=.error&amp;idempotent=false"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The import routes process the polled files in parallel in a thread pool. Without an idempotent consumer, the next poll
+of the directory can pick up a file again that has just been imported successfully and is being moved to the <code>.camel</code>
+directory. The second run then fails with a <code>NoSuchFileException</code>, and moving the file to the <code>moveFailed</code> directory
+fails with <code>Cannot rename file</code>. The import of the file itself is not affected, but the log contains misleading errors.</p>
+</div>
+<div class="paragraph">
+<p>The idempotent consumer uses the default in-memory repository of Camel:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The repository contains the absolute paths of the last 1000 successfully processed files of each route.</p>
+</li>
+<li>
+<p>The repository is cleared when the service is restarted.</p>
+</li>
+<li>
+<p>Files that could not be imported are not recorded. They can be put into the import directory again after the cause of
+the error has been fixed.</p>
+</li>
+<li>
+<p>A successfully imported file that is put into the import directory again under the same path while the service is
+running is skipped as long as it is contained in the repository. To import such a file again without restarting the
+service, rename the file or configure <code>idempotent=false</code> for the route.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The parameters <code>idempotentKey</code> and <code>idempotentRepository</code> of the
+<a href="https://camel.apache.org/components/next/file-component.html">Camel file component</a> can be used to customize the
+behavior. Note that the key must not depend on the modification time or the size of the file, because these values are
+no longer available for a file that has already been moved.</p>
+</div>
 <div class="paragraph">
 <p>The way CSV files are processed is controlled by the CSV data format of Apache Camel. It offers various configuration
 properties, that are listed in the <a href="https://camel.apache.org/components/next/dataformats/csv-dataformat.html">Camel documentation</a>.
@@ -534,6 +584,7 @@ The configuration settings for the CSV data format apply to all CVS import route
 </table>
 </div>
 </div>
+</div>
 <div class="sect2">
 <h3 id="_statistics">Statistics</h3>
 <div class="paragraph">
@@ -560,7 +611,7 @@ Skipped: 5</code></pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 23:21:08 UTC
+Last updated 2026-12-10 10:30:19 UTC
 </div>
 </div>
 </body>
