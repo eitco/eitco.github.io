@@ -27644,6 +27644,9 @@ AWS S3</p></td>
 <p>ECR-2007: Fixed the relation counters of the parent and child entities when relations are moved to other entities: a batch update that changed the parent or the child of a relation did not adjust the counters, so that the previous entities kept counting the relation and the new entities did not count it. In addition, two concurrent updates that moved the same relation could both decrement the counter of the original entity. A batch update now moves the counts from the previous to the new entities like a single update, concurrent updates of the same relation no longer use an outdated previous entity, and a batch update fails like a single update if the new parent or child cannot be read by the current user. Counters that drifted before this fix are not corrected. Also fixed batch updates without an update counter of entities whose type definition uses optimistic locking, which failed with a constraint violation instead of incrementing the update counter.</p>
 </li>
 <li>
+<p>ECR-2008: Fixed the order in which batch operations are executed: when an operation referenced a later operation with a batch attribute reference, the referenced operation was moved in front of the referencing one and therefore in front of all operations in between, instead of only moving the referencing operation behind it. Operations on the same entity could thus be executed in a different order than given, so that the entity ended with an older state and its versions were created in swapped order. References to read operations were not considered at all, so an operation could not reference a read operation given after it. Operations are now only moved behind the operations they reference and otherwise keep the given order. In addition, the results of the batch create, update and overwrite requests and of the batch operations request are now returned in the order of the inputs as documented, not in the order in which they were executed.</p>
+</li>
+<li>
 <p>ECR-2009: Fixed batch operations with several inputs that share a virtual ID: only the last of these inputs was processed and the others were silently dropped, although the batch reported success. This affected batch creates, updates and overwrites as well as generic batch operations, whenever a client set the virtual IDs of its inputs itself. In generic batch operations, a read operation or an import with history that shared its virtual ID with another operation also replaced that operation&#8217;s entity, so later references to the virtual ID could resolve to the wrong entity. Such a batch, and a batch with an input or operation without a virtual ID, is now rejected with an <code>IllegalAttributeValueException</code> for the attribute <code>virtualId</code> before anything is changed.</p>
 </li>
 <li>
@@ -30226,7 +30229,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 15:26:17 UTC
+Last updated 2026-12-10 16:33:17 UTC
 </div>
 </div>
 <style>
