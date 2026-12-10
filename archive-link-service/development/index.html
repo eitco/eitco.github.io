@@ -741,12 +741,72 @@ content repository to use the default access settings.
 </div>
 </div>
 <div class="sect3">
+<h4 id="_download_certificates">download-certificates</h4>
+<div class="paragraph">
+<p>Downloads all certificates that "get-cert-info" lists for the specified server and content repository and stores them
+in a local certificate collection. The certificates can later be uploaded to another server with "upload-certificates".</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. parameters</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the server to download the certificates from</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content-repository (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the content repository. If not set, the certificates of all content repositories configured for the server are downloaded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cert-collection-dir</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the certificate collection</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The certificates of each content repository are stored directly in the subdirectory <code>&lt;cert-collection-dir&gt;/&lt;content-repository&gt;</code>.
+Each certificate is stored in a separate file named <code>&lt;subject&gt;_&lt;serial number&gt;_&lt;valid to&gt;_certdata.properties</code>. Characters
+other than letters, digits, <code>.</code>, <code><em></code> and <code>-</code> are replaced by <code></em></code>. The files use the XML properties format of the
+file-system-certificate-storage module. The property <code>putCertCmsBytes</code> contains the signed CMS message exactly as it was
+downloaded. All other properties are only informational.</p>
+</div>
+<div class="paragraph">
+<p>If the server reports an <code>authId</code> for a certificate in the "get-cert" response, it is stored in the property <code>authId</code>.
+Otherwise (e.g. EITCO ArchiveLink servers do not report it) add the property <code>authId</code> manually to each file before uploading:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="xml"><span class="tag">&lt;entry</span> <span class="attribute-name">key</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">authId</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span>CN=SAPSYSTEM,OU=WINI,O=EITCO,C=DE<span class="tag">&lt;/entry&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Downloading again into the same directory updates the existing files and keeps manually added properties such as <code>authId</code>.
+An <code>authId</code> already present in a file is never replaced by one reported by the server.</p>
+</div>
+<div class="listingblock">
+<div class="title">example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">download-certificates --server server1 --cert-collection-dir ./certificates</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_get_cert_info">get-cert-info</h4>
 <div class="paragraph">
 <p>Performs a get-cert request on the specified server and content repository.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. parameters</caption>
+<caption class="title">Table 5. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -781,7 +841,7 @@ content repository to use the default access settings.
 <p>Retrieves information about a specific document or a specific component.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. parameters</caption>
+<caption class="title">Table 6. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -830,7 +890,7 @@ file containing the component&#8217;s content type. The content type file is als
 extension .contentType.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. parameters</caption>
+<caption class="title">Table 7. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -875,7 +935,7 @@ file containing the component&#8217;s content type. The content type file is als
 extension .contentType.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 7. parameters</caption>
+<caption class="title">Table 8. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -931,7 +991,7 @@ be used to check the configuration.</p>
 expected structure.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 8. parameters</caption>
+<caption class="title">Table 9. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -988,7 +1048,7 @@ content repository to use the default access settings.
 <p>Performs a put-cert request on the specified server and content repository.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 9. parameters</caption>
+<caption class="title">Table 10. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -1023,7 +1083,7 @@ content repository to use the default access settings.
 <p>Performs a server info request for a specific server.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 10. parameters</caption>
+<caption class="title">Table 11. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -1049,6 +1109,88 @@ content repository to use the default access settings.
 <div class="title">example</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="shell">server-info --server server1 --content-repository FS</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_upload_certificates">upload-certificates</h4>
+<div class="paragraph">
+<p>Uploads the certificates of a certificate collection created by "download-certificates" that are missing on the specified
+server. For each content repository, the command:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>lists the certificates that "get-cert-info" reports for the server and content repository,</p>
+</li>
+<li>
+<p>compares them with the certificate files in <code>&lt;cert-collection-dir&gt;/&lt;content-repository&gt;</code> (by certificate fingerprint),</p>
+</li>
+<li>
+<p>prints the certificates missing on the server and the certificates missing in the certificate collection,</p>
+</li>
+<li>
+<p>asks for confirmation (unless <code>ask-for-confirmation</code> is <code>false</code>) and then uploads the certificates missing on the server one by one using a "put-cert" request.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The signed CMS message stored in the property <code>putCertCmsBytes</code> is sent unchanged. The authId is taken from the
+property <code>authId</code> of the certificate file. If a file has no <code>authId</code> property, the command fails with an error that lists
+the affected files, unless <code>guess-auth-ids</code> is set.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 12. parameters</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the server to upload the certificates to</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content-repository (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the content repository. If not set, all content repositories configured for the server are processed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cert-collection-dir</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the certificate collection</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">guess-auth-ids (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If set, the authId of certificate files without an <code>authId</code> property is guessed: the subject DN of the certificate with all whitespace characters removed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ask-for-confirmation (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Asks for confirmation before the certificates are uploaded (default: <code>true</code>). Set to <code>false</code> to upload without asking (e.g. in scripts): <code>--ask-for-confirmation false</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Uploaded certificates must be activated by the Content Repository administrator. Until they are activated, "get-cert-info"
+does not list them and "upload-certificates" still reports them as missing on the server.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="title">example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">upload-certificates --server server2 --content-repository AB --cert-collection-dir ./certificates --guess-auth-ids</code></pre>
 </div>
 </div>
 </div>
@@ -1309,7 +1451,7 @@ will be disabled.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 03:16:09 UTC
+Last updated 2026-12-10 10:40:27 UTC
 </div>
 </div>
 <style>
