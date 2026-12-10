@@ -27644,6 +27644,9 @@ AWS S3</p></td>
 <p>ECR-2007: Fixed the relation counters of the parent and child entities when relations are moved to other entities: a batch update that changed the parent or the child of a relation did not adjust the counters, so that the previous entities kept counting the relation and the new entities did not count it. In addition, two concurrent updates that moved the same relation could both decrement the counter of the original entity. A batch update now moves the counts from the previous to the new entities like a single update, concurrent updates of the same relation no longer use an outdated previous entity, and a batch update fails like a single update if the new parent or child cannot be read by the current user. Counters that drifted before this fix are not corrected. Also fixed batch updates without an update counter of entities whose type definition uses optimistic locking, which failed with a constraint violation instead of incrementing the update counter.</p>
 </li>
 <li>
+<p>ECR-2009: Fixed batch operations with several inputs that share a virtual ID: only the last of these inputs was processed and the others were silently dropped, although the batch reported success. This affected batch creates, updates and overwrites as well as generic batch operations, whenever a client set the virtual IDs of its inputs itself. In generic batch operations, a read operation or an import with history that shared its virtual ID with another operation also replaced that operation&#8217;s entity, so later references to the virtual ID could resolve to the wrong entity. Such a batch, and a batch with an input or operation without a virtual ID, is now rejected with an <code>IllegalAttributeValueException</code> for the attribute <code>virtualId</code> before anything is changed.</p>
+</li>
+<li>
 <p>ECR-2010: Fixed overwriting documents while they are updated concurrently: an overwrite read the current version of the document without locking it and decided which of the replaced content was no longer referenced before it stored the new content and updated the document. If another update created a new version of the document in the meantime, the overwrite changed this new version instead, and the replaced content was deleted by the purge content job although the previous version still referenced it, so that the content of this version could no longer be read. The same applied to overwrites by batch updates, which in addition did not detect a concurrent change of the update counter once the document had been found. A document is now locked before its current version is read, so that concurrent updates and overwrites of the same document wait for each other, and an overwrite whose selector no longer matches after waiting, for example because of a changed update counter, does not change the document. Content that was deleted before this fix cannot be restored.</p>
 </li>
 </ul>
@@ -30211,7 +30214,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 09:12:27 UTC
+Last updated 2026-12-10 11:21:45 UTC
 </div>
 </div>
 <style>
