@@ -27649,6 +27649,18 @@ AWS S3</p></td>
 <li>
 <p>ECR-2010: Fixed overwriting documents while they are updated concurrently: an overwrite read the current version of the document without locking it and decided which of the replaced content was no longer referenced before it stored the new content and updated the document. If another update created a new version of the document in the meantime, the overwrite changed this new version instead, and the replaced content was deleted by the purge content job although the previous version still referenced it, so that the content of this version could no longer be read. The same applied to overwrites by batch updates, which in addition did not detect a concurrent change of the update counter once the document had been found. A document is now locked before its current version is read, so that concurrent updates and overwrites of the same document wait for each other, and an overwrite whose selector no longer matches after waiting, for example because of a changed update counter, does not change the document. Content that was deleted before this fix cannot be restored.</p>
 </li>
+<li>
+<p>ECR-2011: Fixed batch updates publishing no update events: when several folders, containers, relations or documents were updated in one batch, for example by a batch update without update counters or the SDK update operations based on it, neither the before, on and after update events nor the retention prolongation and litigation hold events were published, and no update events were forwarded to the configured JMS queues. For documents this applied to updates that change neither content nor the retention date. Consumers of these events, such as listeners in extension projects and external systems reading the forwarded events, therefore missed these changes. A batch update now publishes the same events as a single update for each updated entity, so a batch of several entities results in one update event per entity.</p>
+</li>
+<li>
+<p>ECR-2012: Fixed setting and releasing the litigation hold of documents with batch updates and with the batch operation for the litigation hold: the litigation hold was only changed in the database, but the legal hold of the content was not set or released on storage profiles with hardware retention (S3 object lock, Azure legal hold). The content of a document on litigation hold could therefore be deleted on the storage once its retention period had expired, and the content of a released document stayed locked. The same applied to overwriting documents. The legal hold of the content is now set on the storage in all these cases. Documents whose litigation hold was changed this way before this fix keep the wrong legal hold on the storage until their litigation hold is set again. In addition, batch updates moved documents into the given parent folder without checking that the current user may write this folder. Such a batch update now fails and changes nothing.</p>
+</li>
+<li>
+<p>ECR-2013: Fixed <code>createOrUpdate</code> of documents, folders, containers, relations and meta data entities: a selector that matched several entities updated an arbitrary one of them, and for folders, containers, relations and meta data entities the input validation and access checks of a regular create or update were skipped. A folder without a name failed with a database error, a folder could be created in or moved to a parent folder the current user must not write, a relation could be created to an entity the current user must not see, and inheriting entities were not updated. A selector that matches more than one entity now fails with a bad request (<code>NonUniqueFeatureException</code>) and nothing is changed, and <code>createOrUpdate</code> validates and checks access like a create or update. For meta data entities, the attributes ignored in an upsert are now ignored on update, too. As before, only entities that the current user can see and that are not in the recycle bin match the selector, and concurrent calls with a selector that does not match any entity yet may each create an entity unless a unique constraint prevents that.</p>
+</li>
+<li>
+<p>ECR-2021: Fixed purging documents while they are updated concurrently: a purge selected the documents without locking them and collected the content of their versions before it deleted them. If another update created a new version of a document in the meantime, the purge deleted this version, too, but did not remove its content, which remained in the storage without being referenced by any document. A purge now locks the documents before it reads their versions, so that concurrent updates of the same documents wait for it, or it waits for them. A purge with a limit now also locks only as many documents as it deletes. Content left in the storage before this fix is not removed.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -30214,7 +30226,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 11:21:45 UTC
+Last updated 2026-12-10 15:26:17 UTC
 </div>
 </div>
 <style>
