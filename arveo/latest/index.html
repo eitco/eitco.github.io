@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.10">
 <link rel="icon" type="image/png" href="./images/arveo_logo_800px.png">
-<title>arveo Documentation 28.4.0</title>
+<title>arveo Documentation 28.4.1</title>
 <style>
 @import "https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700";
 @import "https://cdn.jsdelivr.net/gh/asciidoctor/asciidoctor@2.0/data/stylesheets/asciidoctor-default.css";
@@ -156,9 +156,9 @@ a, a:hover, a:focus {
 </head>
 <body class="book toc2 toc-left">
 <div id="header">
-<h1>arveo Documentation 28.4.0</h1>
+<h1>arveo Documentation 28.4.1</h1>
 <div id="toc" class="toc2">
-<div id="toctitle">arveo 28.4.0</div>
+<div id="toctitle">arveo 28.4.1</div>
 <ul class="sectlevel1">
 <li><a href="#_introduction">Introduction</a>
 <ul class="sectlevel2">
@@ -318,6 +318,7 @@ a, a:hover, a:focus {
 <li><a href="#error_handling">Error handling</a></li>
 <li><a href="#_text_renditions">Text renditions</a></li>
 <li><a href="#_pdfa_renditions">PDF/A renditions</a></li>
+<li><a href="#_linearized_pdf_renditions">Linearized PDF renditions</a></li>
 <li><a href="#_thumbnails">Thumbnails</a></li>
 </ul>
 </li>
@@ -493,6 +494,7 @@ a, a:hover, a:focus {
 <li><a href="#_before_events">Before-Events</a></li>
 <li><a href="#_on_events">On-Events</a></li>
 <li><a href="#_after_events">After-Events</a></li>
+<li><a href="#_import_with_history_events">Import-With-History-Events</a></li>
 <li><a href="#_listening_to_events">Listening to events</a></li>
 <li><a href="#_forwarding_events_to_a_message_queue">Forwarding events to a message queue</a></li>
 <li><a href="#integration-service">Enterprise Integration Service</a></li>
@@ -512,6 +514,7 @@ a, a:hover, a:focus {
 <li><a href="#compatibility-list">Compatibility List</a></li>
 <li><a href="#release-notes">Release Notes</a>
 <ul class="sectlevel3">
+<li><a href="#_release_notes_28_4_1_december_11_2026">Release notes 28.4.1 (December 11, 2026)</a></li>
 <li><a href="#_release_notes_28_4_0_november_25_2026">Release notes 28.4.0 (November 25, 2026)</a></li>
 <li><a href="#_release_notes_28_3_1_november_17_2026">Release notes 28.3.1 (November 17, 2026)</a></li>
 <li><a href="#_release_notes_28_3_0_november_10_2026">Release notes 28.3.0 (November 10, 2026)</a></li>
@@ -1028,11 +1031,11 @@ directory and perform the following operation.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="asciidoc">mvn archetype:generate -DarchetypeGroupId=de.eitco.ecr -DarchetypeArtifactId=ecr-types-archetype -DarchetypeVersion=28.4.0</code></pre>
+<pre class="rouge highlight"><code data-lang="asciidoc">mvn archetype:generate -DarchetypeGroupId=de.eitco.ecr -DarchetypeArtifactId=ecr-types-archetype -DarchetypeVersion=28.4.1</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The archetype version is the arveo version that you are working with. The current version is 28.4.0.</p>
+<p>The archetype version is the arveo version that you are working with. The current version is 28.4.1.</p>
 </div>
 <div class="paragraph">
 <p>Maven will start by downloading a couple of required artifacts. After that, the archetype plugin will be started in
@@ -1517,7 +1520,7 @@ and open the project in your IDE. Delete the <code>src/test</code> directory.</p
             <span class="nt">&lt;dependency&gt;</span> <i class="conum" data-value="1"></i><b>(1)</b>
                 <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
                 <span class="nt">&lt;artifactId&gt;</span>ecr-bom<span class="nt">&lt;/artifactId&gt;</span>
-                <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+                <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
                 <span class="nt">&lt;type&gt;</span>pom<span class="nt">&lt;/type&gt;</span>
                 <span class="nt">&lt;scope&gt;</span>import<span class="nt">&lt;/scope&gt;</span>
             <span class="nt">&lt;/dependency&gt;</span>
@@ -3947,6 +3950,9 @@ An arveo service can take the role of an OAuth2.0 <em>resource server</em> and/o
 <li>
 <p>Device Code Flow: Suitable for applications with limited input capabilities like command line apps.</p>
 </li>
+<li>
+<p>Standard token exchange or on-behalf-of flow: Used for machine-to-machine requests in the name of an actual user.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -4046,6 +4052,87 @@ The values to set for the different flows are shown in the following table:</p>
         <span class="na">provider</span><span class="pi">:</span>
           <span class="na">keycloak</span><span class="pi">:</span>
             <span class="na">issuer-uri</span><span class="pi">:</span> <span class="s2">"</span><span class="s">https://keyloak.example.com/realms/MyRealm"</span></code></pre>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_jwt_signature_algorithms"><a class="anchor" href="#_jwt_signature_algorithms"></a><a class="link" href="#_jwt_signature_algorithms">Signature algorithms of JSON web tokens</a></h5>
+<div class="paragraph">
+<p>The <em>arveo</em> services accept JWTs signed with RSA (RS256, RS384, RS512, PS256, PS384, PS512) and with ECDSA (ES256, ES384, ES512) side by side. The signature algorithm is taken from the <code>alg</code> header of the token. The key used to verify the signature is selected by the <code>kid</code> header and must match the algorithm (key type and curve), so a token with an ES256 header is never verified with an RSA key. Tokens signed with symmetric algorithms (HS256, &#8230;&#8203;) and unsigned tokens are always rejected. The same rules apply to OpenID Connect ID tokens.</p>
+</div>
+<div class="paragraph">
+<p>The accepted algorithms can be restricted using Spring Boot&#8217;s property <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code>. The restriction applies to all token validations of a service: access tokens, OpenID Connect ID tokens, the original user token used for impersonation and the tokens of the basic authentication adapter.</p>
+</div>
+<div class="listingblock">
+<div class="title">Restricting the accepted signature algorithms</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">spring</span><span class="pi">:</span>
+  <span class="na">security</span><span class="pi">:</span>
+    <span class="na">oauth2</span><span class="pi">:</span>
+      <span class="na">resourceserver</span><span class="pi">:</span>
+        <span class="na">jwt</span><span class="pi">:</span>
+          <span class="na">jws-algorithms</span><span class="pi">:</span> <span class="s">ES256, RS256</span>   <span class="c1"># default: not set, all asymmetric algorithms are accepted</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If the property is not set, all asymmetric algorithms listed above are accepted. Spring Boot&#8217;s own default (<code>RS256</code> only) is not applied. Applications that do not act as a resource server (OpenID Connect login only) restrict the algorithms of their ID tokens using the same property.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>ECDSA signed tokens require the keys to be loaded from the authentication service, using either <code>spring.security.oauth2.resourceserver.jwt.issuer-uri</code> or <code>spring.security.oauth2.resourceserver.jwt.jwk-set-uri</code>. A local public key configured with <code>spring.security.oauth2.resourceserver.jwt.public-key-location</code> must be an RSA key.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_caching_of_the_authentication_services_keys"><a class="anchor" href="#_caching_of_the_authentication_services_keys"></a><a class="link" href="#_caching_of_the_authentication_services_keys">Caching of the authentication service&#8217;s keys</a></h5>
+<div class="paragraph">
+<p>The public keys of the authentication service (the JSON Web Key Set, JWKS) are fetched once and shared by all token validations of a service:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keys with a known key ID (<code>kid</code>) are served from memory. Shortly before the cached key set expires, it is refreshed in the background, so requests do not have to wait for the authentication service.</p>
+</li>
+<li>
+<p>A token with an unknown key ID, for example after a key rotation, triggers an immediate refresh of the key set. These refreshes are rate-limited, so a flood of tokens with forged key IDs cannot overload the authentication service.</p>
+</li>
+<li>
+<p>A key that was removed from the authentication service is still accepted until the cached key set expires.</p>
+</li>
+<li>
+<p>If the authentication service is not reachable, the last known keys are used for a limited time.</p>
+</li>
+<li>
+<p>When <code>issuer-uri</code> is configured, the issuer&#8217;s metadata is resolved on first use, so the service starts even if the authentication service is not reachable at that time.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The caching behavior can be configured using the following properties (the values shown are the defaults):</p>
+</div>
+<div class="listingblock">
+<div class="title">Configuring the key cache</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">commons</span><span class="pi">:</span>
+  <span class="na">security</span><span class="pi">:</span>
+    <span class="na">oauth2</span><span class="pi">:</span>
+      <span class="na">jwk-set</span><span class="pi">:</span>
+        <span class="na">cache-time-to-live</span><span class="pi">:</span> <span class="s">1h</span>         <span class="c1"># how long a fetched key set is valid</span>
+        <span class="na">refresh-ahead-time</span><span class="pi">:</span> <span class="s">1m</span>         <span class="c1"># background refresh before expiry, 0 disables it</span>
+        <span class="na">min-refresh-interval</span><span class="pi">:</span> <span class="s">30s</span>      <span class="c1"># rate limit for refreshes caused by unknown key IDs</span>
+        <span class="na">refresh-timeout</span><span class="pi">:</span> <span class="s">15s</span>           <span class="c1"># how long requests wait for a running refresh</span>
+        <span class="na">outage-tolerance</span><span class="pi">:</span> <span class="s">4h</span>           <span class="c1"># keep the last known keys while the authentication service is down, 0 disables it</span>
+        <span class="na">connect-timeout</span><span class="pi">:</span> <span class="s">10s</span>
+        <span class="na">read-timeout</span><span class="pi">:</span> <span class="s">10s</span></code></pre>
+</div>
 </div>
 </div>
 </div>
@@ -4189,7 +4276,10 @@ The external ID used in the mapping is read from the subject claim of the token 
 <p>Keycloak is the recommended authentication and authorization service to be used for <em>arveo</em>. Setup and configuration is covered by the <a href="https://www.keycloak.org/documentation">Keycloak documentation</a>. This section contains some best practices and recommendations.</p>
 </div>
 <div class="paragraph">
-<p>Keycloak uses realms to separate environments. It is recommended to create a separate realm for <em>arveo</em>. The signature algorithm used for the tokens should be RS256, which currently is the default value in Keycloak.</p>
+<p>Keycloak uses realms to separate environments. It is recommended to create a separate realm for <em>arveo</em>. The tokens can be signed with RS256, which currently is the default value in Keycloak, or with ECDSA (for example ES256), see <a href="#_jwt_signature_algorithms">signature algorithms</a>.</p>
+</div>
+<div class="paragraph">
+<p>To sign tokens with ECDSA, add a key provider of type <code>ecdsa-generated</code> to the realm (<em>Realm settings</em> &#8594; <em>Keys</em> &#8594; <em>Providers</em>). Then set either the realm&#8217;s <em>Default signature algorithm</em> or the client&#8217;s <em>Access token signature algorithm</em> and <em>ID token signature algorithm</em> (in the client&#8217;s advanced settings) to <code>ES256</code>.</p>
 </div>
 <div class="paragraph">
 <p>Access to the services and client applications can be controlled by Keycloak clients. Each client should be used for one service or client application. For example, a separate client for service-to-service communication should be created. This must be a confidential client (requiring a client secret) that does only support the <code>client_credentials</code> flow. A client for application-to-service communication does not need to be confidential and should support the <code>authorization_code</code> and/or the <code>resource_owner_password</code> flow.</p>
@@ -4303,6 +4393,12 @@ For example, the client might have requested a rendition which had to be generat
 </li>
 <li>
 <p>Are required authorities contained in the <code>authorities</code> and/or the <code>scope</code> claim?</p>
+</li>
+<li>
+<p>Is the signature algorithm of the token (<code>alg</code> header) accepted? ECDSA signed tokens (e.g. ES256) are rejected if <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code> is restricted to RSA, or if the service uses a local public key (<code>public-key-location</code>).</p>
+</li>
+<li>
+<p>Was the signing key rotated recently? Tokens with an unknown key ID trigger a refresh of the cached keys, but these refreshes are rate-limited by <code>commons.security.oauth2.jwk-set.min-refresh-interval</code>.</p>
 </li>
 </ul>
 </div>
@@ -6101,7 +6197,7 @@ describes how to write a new storage plugin.</p>
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
     <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
     <span class="nt">&lt;artifactId&gt;</span>ecr-server<span class="nt">&lt;/artifactId&gt;</span>
-    <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
     <span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
@@ -6725,6 +6821,39 @@ on the classpath of the Document Conversion Service.
 </tr>
 </table>
 </div>
+</div>
+<div class="sect4">
+<h5 id="_pdf_sources"><a class="anchor" href="#_pdf_sources"></a><a class="link" href="#_pdf_sources">PDF sources</a></h5>
+<div class="paragraph">
+<p>A PDF original is only used as its own rendition if it already meets the content type of the rendition, including
+its parameters. A PDF original is therefore not used for a PDF/A rendition (<code>application/vnd.eitco.pdf-a</code>) or a
+linearized rendition (<code>linearized=true</code>). Such an original is sent to the Document Conversion Service. Converting a PDF
+to PDF/A requires a PDF to PDF/A plugin there.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_linearized_pdf_renditions"><a class="anchor" href="#_linearized_pdf_renditions"></a><a class="link" href="#_linearized_pdf_renditions">Linearized PDF renditions</a></h4>
+<div class="paragraph">
+<p>A linearized PDF ("fast web view") can be displayed by a viewer before it has been downloaded completely. To create a
+linearized rendition, add the parameter <code>linearized=true</code> to the content type of the rendition, for example
+<code>@Rendition(name = "rendition", sourceElement = "original", contentType = "application/pdf; linearized=true")</code>. The
+parameter can be combined with PDF/A, e.g. <code>application/vnd.eitco.pdf-a; conformance=PDFA_2B; linearized=true</code>. The
+content type including its parameters is part of the content element metadata of the type definition, so clients can
+detect whether a rendition contains linearized PDF documents.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Linearized renditions require version 12.2.0 or newer of the Document Conversion Service with the qpdf plugin installed.
+If linearization is not available, the rendition fails instead of storing a PDF that is not linearized.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect3">
@@ -7967,8 +8096,10 @@ script is executed. The following two parameters are set:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml"><span class="na">system</span><span class="pi">:</span>
-  <span class="na">maintenanceMode</span><span class="pi">:</span> <span class="no">true</span></code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">ecr</span><span class="pi">:</span>
+  <span class="na">server</span><span class="pi">:</span>
+    <span class="na">system</span><span class="pi">:</span>
+      <span class="na">maintenanceMode</span><span class="pi">:</span> <span class="no">true</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -7976,9 +8107,11 @@ script is executed. The following two parameters are set:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml"><span class="na">system</span><span class="pi">:</span>
-  <span class="na">terminateAfterCreation</span><span class="pi">:</span> <span class="no">true</span>
-  <span class="na">updateSchema</span><span class="pi">:</span> <span class="no">true</span></code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">ecr</span><span class="pi">:</span>
+  <span class="na">server</span><span class="pi">:</span>
+    <span class="na">system</span><span class="pi">:</span>
+      <span class="na">terminateAfterCreation</span><span class="pi">:</span> <span class="no">true</span>
+      <span class="na">updateSchema</span><span class="pi">:</span> <span class="no">true</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -7996,7 +8129,7 @@ by one single <em>arveo</em> instance to avoid race conditions. The recommended 
 <p>If required: Update to a newer <em>arveo</em> version</p>
 </li>
 <li>
-<p>Enable maintenance mode by setting system.maintenanceMode: true in the configuration</p>
+<p>Enable maintenance mode by setting <code>ecr.server.system.maintenanceMode: true</code> in the configuration</p>
 </li>
 <li>
 <p>Start one single <em>arveo</em> instance and wait for it to shut down after the schema was updated</p>
@@ -8011,15 +8144,20 @@ by one single <em>arveo</em> instance to avoid race conditions. The recommended 
 </div>
 <div class="paragraph">
 <p>The database schema of an existing system can be changed by adapting the type definition classes and restarting the
-repository service with the setting <code>arveo.server.system.maintenance-mode=true</code>. The service will update the database
+repository service with the setting <code>ecr.server.system.maintenance-mode=true</code>. The service will update the database
 schema and shut down once the update is finished. It will not accept requests while the schema is updated.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="_supported_schema_changes"><a class="anchor" href="#_supported_schema_changes"></a><a class="link" href="#_supported_schema_changes">Supported schema changes</a></h4>
 <div class="paragraph">
-<p>The following list contains the supported schema changes. Note that some changes like removing an attribute or adding
-constraints might not be possible when the existing data or existing constraints might be violated by the change.</p>
+<p>A schema update never deletes data. The tables of a type definition that is no longer registered are ignored by the
+service, but they are not dropped. The same applies to the column of a removed attribute. If such tables or columns
+are to be removed from the database, this has to be done manually.</p>
+</div>
+<div class="paragraph">
+<p>The following list contains the supported schema changes. Note that some changes like adding constraints might not
+be possible when the existing data would violate them.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -8027,7 +8165,8 @@ constraints might not be possible when the existing data or existing constraints
 <p>Adding a new attribute.</p>
 </li>
 <li>
-<p>Removing an existing attribute. Note that the column will be dropped from the schema.</p>
+<p>Removing an existing attribute. The column is not dropped from the schema. The service ignores it from then on. If
+the column has a not-null constraint, the constraint is removed. The values stored so far stay in the table.</p>
 </li>
 <li>
 <p>Adding and removing indexes as well as changing index properties.</p>
@@ -8072,13 +8211,13 @@ constraints might not be possible when the existing data or existing constraints
 <div class="sect3">
 <h4 id="_checking_for_schema_changes"><a class="anchor" href="#_checking_for_schema_changes"></a><a class="link" href="#_checking_for_schema_changes">Checking for schema changes</a></h4>
 <div class="paragraph">
-<p>By setting the properties <code>arveo.server.system.maintenanceMode</code> and <code>arveo.server.system.logSchemaChanges</code> to true,
+<p>By setting the properties <code>ecr.server.system.maintenanceMode</code> and <code>ecr.server.system.logSchemaChanges</code> to true,
 the system will start up, check for required schema changes, write them to a special log file, and shut down again.
 The database schema will not be changed. This makes it possible to check for unsupported changes to the schema before
 performing the actual schema update.</p>
 </div>
 <div class="paragraph">
-<p>The directory used to store the schema update log can be specified using the property <code>arveo.server.system.schemaChangeLogDirectory</code>.
+<p>The directory used to store the schema update log can be specified using the property <code>ecr.server.system.schemaChangeLogDirectory</code>.
 The default value is <code>logs</code>. The contents of the file will look like the following example:</p>
 </div>
 <div class="listingblock">
@@ -8234,7 +8373,7 @@ repository service will create the jobs (if required), but it will not execute t
 <div class="paragraph">
 <p>It is possible to use one or more external Job Service instances to execute the scheduled system jobs. To be able to
 execute the system jobs, the job implementations must be present in each of the Job Service&#8217;s class paths.
-The jobs are available as a ZIP file (<em>ecr-packaging-jobs-external-28.4.0.zip</em>) that contains all required libraries.
+The jobs are available as a ZIP file (<em>ecr-packaging-jobs-external-28.4.1.zip</em>) that contains all required libraries.
 Simply extract the contents of the ZIP file to a directory (e.g. <em>libs</em>) and start the Job Service with the following parameter:
 <code>-Dloader.path=libs</code>.</p>
 </div>
@@ -8929,7 +9068,7 @@ java 21 is required for the shell.
   `-----------'</span>   <span class="sb">`</span><span class="nt">---------</span><span class="s1">'  '</span><span class="nt">---</span><span class="s1">'               '</span><span class="nt">------------</span>´  <span class="sb">`</span><span class="nt">---</span>´    <span class="sb">`</span><span class="nt">---</span>´   <span class="sb">`</span><span class="nt">-----------</span><span class="s1">'  `------'</span>  <span class="sb">`</span><span class="nt">------</span><span class="s1">'
 
 
-version: 28.4.0                                                                      de.eitco.ecr:ecr-shell
+version: 28.4.1                                                                      de.eitco.ecr:ecr-shell
 
 ecr:&gt;</span></code></pre>
 </div>
@@ -10552,7 +10691,7 @@ this is already configured in the eitco config service.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-<code>--my.property=myValue</code> must be placed <strong>after</strong> <code>-jar ecr-shell-28.4.0.jar</code>
+<code>--my.property=myValue</code> must be placed <strong>after</strong> <code>-jar ecr-shell-28.4.1.jar</code>
 </td>
 </tr>
 </table>
@@ -11219,6 +11358,48 @@ in detail in the Open Telemetry documentation.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the OAuth2 client will forward the bearer token from the current request context for subsequent requests to other services. If no request context is available of if the request context does not contain a bearer token, the client will retrieve a new token using the configured client registration.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.cache-time-to-live</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a fetched JWK set stays valid. This also limits how long a key that was removed from the identity provider is still accepted.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1h</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.connect-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connect timeout for requests to the JWK set and the discovery endpoint.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.min-refresh-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum time between two refreshes of the JWK set. Protects the identity provider against floods of tokens with unknown key IDs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>30s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.outage-tolerance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long the last known JWK set is still used if the identity provider is not reachable. Set to zero to disable.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>4h</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.read-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read timeout for requests to the JWK set and the discovery endpoint.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.refresh-ahead-time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The JWK set is refreshed in the background this long before it expires.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jwk-set.refresh-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long concurrent requests wait for a running refresh of the JWK set.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>15s</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">jwt-converter.scope-authority-prefix</p></td>
@@ -12152,6 +12333,36 @@ in detail in the Open Telemetry documentation.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-delete.relation-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send relation events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.container-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send container events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.document-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send document events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.folder-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send folder events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.meta-data-queue-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send meta-data events to.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">forwarding.after-import-with-history.relation-queue-names</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">List</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The names of the queues to send relation events to.</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -19126,10 +19337,13 @@ referenced content element or the expiration date of the link. The <em>arveo</em
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-This feature must be activated by configuring a keystore containing an RSA keypair that will be used to sign the links.
+This feature must be activated by configuring a keystore containing an EC or RSA keypair that will be used to sign the links.
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>The signature algorithm depends on the key type: <code>SHA256withECDSA</code> is used for EC keys, and <code>SHA256withRSA</code> is used for RSA keys.</p>
 </div>
 <div class="paragraph">
 <p>The configuration options are listed <a href="#_ecr_server_content-access-tokens">here</a>.</p>
@@ -21730,7 +21944,7 @@ All examples are taken from the integration test suite to ensure they stay up to
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
    <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
    <span class="nt">&lt;artifactId&gt;</span>ecr-sdk-http<span class="nt">&lt;/artifactId&gt;</span>
-   <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+   <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
@@ -23148,7 +23362,7 @@ condition.</p>
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
    <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
    <span class="nt">&lt;artifactId&gt;</span>ecr-sdk-http-apache<span class="nt">&lt;/artifactId&gt;</span>
-   <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+   <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
@@ -23458,8 +23672,8 @@ the EQL query language <code>@eitco/eql</code> and <code>@eitco/commons-lang</co
 <div class="title">Adding the SDK to a project (<code>package.json</code>)</div>
 <div class="content">
 <pre class="rouge highlight"><code data-lang="json"><span class="nl">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
-  </span><span class="nl">"@eitco/ecr-client"</span><span class="p">:</span><span class="w"> </span><span class="s2">"28.4.0"</span><span class="p">,</span><span class="w">
-  </span><span class="nl">"@eitco/ecr-data-provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"28.4.0"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"@eitco/ecr-client"</span><span class="p">:</span><span class="w"> </span><span class="s2">"28.4.1"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"@eitco/ecr-data-provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"28.4.1"</span><span class="p">,</span><span class="w">
   </span><span class="nl">"@eitco/asdl-library-http"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w">
   </span><span class="nl">"@eitco/asdl-library-angular-http"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w">
 </span><span class="p">}</span></code></pre>
@@ -24292,7 +24506,7 @@ carries the same base URL and bearer token, so no separate authentication is nee
 <div class="listingblock">
 <div class="title">NuGet package reference of the C# SDK</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Eitco.Ecr.Sdk"</span> <span class="na">Version=</span><span class="s">"28.4.0"</span> <span class="nt">/&gt;</span></code></pre>
+<pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Eitco.Ecr.Sdk"</span> <span class="na">Version=</span><span class="s">"28.4.1"</span> <span class="nt">/&gt;</span></code></pre>
 </div>
 </div>
 </div>
@@ -25642,6 +25856,9 @@ type and will assign a random name to the uploaded file.
 <p>Delete</p>
 </li>
 <li>
+<p>Import with version history</p>
+</li>
+<li>
 <p>Retention prolongation</p>
 </li>
 <li>
@@ -25701,6 +25918,53 @@ Thus, it is considered good practice to define listeners for after events as asy
 </div>
 </div>
 <div class="sect3">
+<h4 id="_import_with_history_events"><a class="anchor" href="#_import_with_history_events"></a><a class="link" href="#_import_with_history_events">Import-With-History-Events</a></h4>
+<div class="paragraph">
+<p>Importing an entity with its complete version history (<code>importEntityWithHistory</code>) publishes its own events. They
+are published once for the complete version history, not for each imported version. No create events are published
+for an import. The events are available for documents, containers, folders and relations. Meta data entities are not
+versioned and cannot be imported with a version history.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Published</th>
+<th class="tableblock halign-left valign-top">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BeforeImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Before the entity is imported, within the same transaction.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type definition and the inputs of all versions to import, ordered by version number (oldest version first).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OnImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">After the entity was imported, within the same transaction.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type definition, the inputs of all imported versions, the ID of the imported entity and the IDs of all imported
+versions by their version number.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AfterImportWithHistory&lt;Kind&gt;Event</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">After the transaction importing the entity was committed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The same content as the <code>OnImportWithHistory&lt;Kind&gt;Event</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>&lt;Kind&gt;</code> is one of <code>Document</code>, <code>Container</code>, <code>Folder</code> or <code>Relation</code>, e.g.
+<code>de.eitco.ecr.event.document.after.AfterImportWithHistoryDocumentEvent</code>. The common base classes
+<code>BeforeImportWithHistoryEntityEvent</code>, <code>OnImportWithHistoryEntityEvent</code> and <code>AfterImportWithHistoryEntityEvent</code> in the
+package <code>de.eitco.ecr.event.entity</code> can be used to listen to imports of all entity kinds.</p>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_listening_to_events"><a class="anchor" href="#_listening_to_events"></a><a class="link" href="#_listening_to_events">Listening to events</a></h4>
 <div class="paragraph">
 <p>Available events are implemented in the module <em>ecr-events</em>, which can be found at the following maven coordinates:</p>
@@ -25710,7 +25974,7 @@ Thus, it is considered good practice to define listeners for after events as asy
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
     <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
     <span class="nt">&lt;artifactId&gt;</span>ecr-events<span class="nt">&lt;/artifactId&gt;</span>
-    <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
@@ -25853,6 +26117,15 @@ The following example configuration shows how to forward all available events to
             <span class="pi">-</span> <span class="s">ecr-after-litigation-hold-folder-events</span>
           <span class="na">relationQueueNames</span><span class="pi">:</span>
             <span class="pi">-</span> <span class="s">ecr-after-litigation-hold-relation-events</span>
+        <span class="na">afterImportWithHistory</span><span class="pi">:</span>
+          <span class="na">containerQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-container-events</span>
+          <span class="na">documentQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-document-events</span>
+          <span class="na">folderQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-folder-events</span>
+          <span class="na">relationQueueNames</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="s">ecr-after-import-with-history-relation-events</span>
         <span class="na">afterCreateContentQueueNames</span><span class="pi">:</span>
             <span class="pi">-</span> <span class="s">ecr-after-create-content-events</span>
         <span class="na">afterReadContentQueueNames</span><span class="pi">:</span>
@@ -25879,7 +26152,7 @@ deserialize the events. The following dependency is required to access the preco
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
     <span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
     <span class="nt">&lt;artifactId&gt;</span>ecr-jms<span class="nt">&lt;/artifactId&gt;</span>
-    <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
@@ -26059,7 +26332,7 @@ The <code>ECRTypeDefinition</code> and <code>ECRTypeDefinitionId</code> headers 
     <span class="nt">&lt;artifactId&gt;</span>ecr-integration-service-endpoint<span class="nt">&lt;/artifactId&gt;</span>
     <span class="nt">&lt;type&gt;</span>zip<span class="nt">&lt;/type&gt;</span>
     <span class="nt">&lt;classifier&gt;</span>zip<span class="nt">&lt;/classifier&gt;</span>
-    <span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
@@ -26514,7 +26787,7 @@ Each request is authenticated using a Bearer token retrieved from the configured
 <div class="content">
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
 <span class="nt">&lt;artifactId&gt;</span>ecr-types-archetype<span class="nt">&lt;/artifactId&gt;</span>
-<span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span></code></pre>
+<span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -26613,7 +26886,7 @@ The maven coordinate of this archetype are:</p>
 <div class="content">
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;groupId&gt;</span>de.eitco.ecr<span class="nt">&lt;/groupId&gt;</span>
 <span class="nt">&lt;artifactId&gt;</span>ecr-service-archetype<span class="nt">&lt;/artifactId&gt;</span>
-<span class="nt">&lt;version&gt;</span>28.4.0<span class="nt">&lt;/version&gt;</span></code></pre>
+<span class="nt">&lt;version&gt;</span>28.4.1<span class="nt">&lt;/version&gt;</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -27173,7 +27446,7 @@ ecr_keys_assoc_&lt;profile&gt; table contains the associations between content e
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Content Repository Service</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">28.4.0 (API-version: 1.3.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">28.4.1 (API-version: 1.3.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Configuration Service</p></td>
@@ -27193,7 +27466,7 @@ ecr_keys_assoc_&lt;profile&gt; table contains the associations between content e
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Document Conversion Service</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">12.1.2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">13.0.0</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Integration Service</p></td>
@@ -27304,6 +27577,107 @@ AWS S3</p></td>
 </div>
 <div class="sect2">
 <h3 id="release-notes"><a class="anchor" href="#release-notes"></a><a class="link" href="#release-notes">Release Notes</a></h3>
+<div class="sect3">
+<h4 id="_release_notes_28_4_1_december_11_2026"><a class="anchor" href="#_release_notes_28_4_1_december_11_2026"></a><a class="link" href="#_release_notes_28_4_1_december_11_2026">Release notes 28.4.1 (December 11, 2026)</a></h4>
+<details>
+<summary class="title">Details</summary>
+<div class="content">
+<div class="paragraph">
+<p><strong class="big">New Features</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1969: Importing an entity with its complete version history now publishes <code>BeforeImportWithHistory</code>, <code>OnImportWithHistory</code> and <code>AfterImportWithHistory</code> events for documents, containers, folders and relations. The events are published once for the whole version history. The after events can be forwarded to message queues using the new configuration <code>ecr.server.messaging.forwarding.afterImportWithHistory</code>.</p>
+</li>
+<li>
+<p>ECR-1985: arveo services accept JWTs signed with ECDSA (ES256, ES384, ES512) next to RSA. The accepted signature algorithms can be restricted with <code>spring.security.oauth2.resourceserver.jwt.jws-algorithms</code>, which applies to all token validations including OpenID Connect ID tokens. The JWK set of the authentication service is cached and shared by all token validations (<code>commons.security.oauth2.jwk-set.*</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong class="big">Changes</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1986: Content access tokens can now be signed using SHA256withECDSA signatures.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong class="big">Bug Fixes</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1978: Fixed renditions of PDF content whose target type requires more than a plain PDF, e.g. <code>application/pdf; linearized=true</code> or <code>application/vnd.eitco.pdf-a</code>: arveo stored a reference to the original PDF instead of sending it to the document-conversion-service, so the rendition was neither linearized nor a PDF/A document. Now the original is only used as rendition if it meets the target type including its parameters. A PDF to PDF/A rendition requires a conversion service plugin that converts PDF to PDF/A, otherwise the rendition fails. Linearized renditions require document-conversion-service 12.2.0 or newer.</p>
+</li>
+<li>
+<p>ECR-1983: Content event forwarding no longer logs the error <code>Messaging is disabled. Content events are not forwarded.</code> on every content access if messaging is disabled. The error is only logged if forwarding queues for content events are configured, and <code>ecr.server.messaging.forwarding.forwarding-enabled</code> is now respected for content events as well.</p>
+</li>
+<li>
+<p>ECR-1998: Fixed batch updates that applied changes to the wrong entities: the rows returned by the database were matched to the batch entries by their position, but the database does not guarantee their order, and entities that did not exist (anymore) were silently skipped, which shifted all following entries. Depending on the query plan, a batch update could fail with a violation of the unique constraint <code>&lt;table&gt;_v_u_c</code> of the version table, create versions or store content and full-text data for the wrong entity, move documents to the wrong folder, pass wrong values to inheriting entities, return the updated entities in a different order than requested, or mark current content elements of another document for deletion, so that their content could be lost. The rows are now matched by id, and a batch update that contains an entity that does not exist fails with a not-found error.</p>
+</li>
+<li>
+<p>ECR-1999: Fixed renaming a folder without changing its parent: the folder and its subfolders were linked under the root folder in the folder structure, although the folder still reported its old parent. As a result, they were missing in the child and descendant searches of the parent, were not deleted together with the parent, and the new name was checked for uniqueness against the folders at root instead of the other folders in the parent, so that a rename to the name of a sibling was accepted while a root folder with the new name could no longer be created. A rename now keeps the folder in its parent folder. Folders that were renamed before this fix remain linked under the root folder until they are moved to their parent again.</p>
+</li>
+<li>
+<p>ECR-2000: Fixed deleting folders with subfolders: the subfolders were deleted without the retention, litigation hold and access checks that apply when they are deleted directly. Deleting a folder could therefore delete subfolders that the current user is not allowed to delete or must not even see, a subfolder within its retention period could not be deleted even by users with the privileged delete authority, no delete events were published for the subfolders, and documents filed in a deleted folder kept a filing to the folder that did not exist anymore. A folder is now only deleted if all its subfolders may be deleted, otherwise the delete fails with the error a direct delete of the subfolder would raise and nothing is deleted. Delete events are published for the deleted subfolders, and the documents filed in deleted folders are kept, but are not filed anymore.</p>
+</li>
+<li>
+<p>ECR-2001: Fixed overwrites by selector that gave every matched document the content id of the new content: the content was stored once for the first document, but its content id was also written into all other matched documents, so that purging or overwriting one of them could delete a binary the other documents still referenced. An overwrite with new content now fails with a content batch update error if the selector matches more than one document, like an update does, and every matched document is overwritten separately, so that removing a content element by selector only affects the content elements of each document itself.</p>
+</li>
+<li>
+<p>ECR-2002: Fixed document updates and overwrites that ignored content references: an update, overwrite or batch update whose input carried new content only as content references (a TUS upload or the content of another document or version) succeeded without changing the content, so the new version kept the content of the previous one, the referenced streams were not consumed and the TUS upload was not removed. As a consequence, cloning a document including its version history gave every version of the clone the content of the first version. Content references are now treated exactly like uploaded content, including full-text extraction and rendition creation for the referenced content elements.</p>
+</li>
+<li>
+<p>ECR-2003: Fixed batch overwrites (<code>overwriteEntities</code> of the batch API) that ignored whether the type definition allows overwriting: entities of types without <code>@OverwriteAllowed</code> were overwritten in place, so the previous state of their current version was lost. A batch overwrite that contains an entity of such a type now fails with an <code>OverwriteNotAllowedException</code> and does not change any entity of the batch, like the overwrite of a single entity.</p>
+</li>
+<li>
+<p>ECR-2004: Fixed the import of entities with their version history: the current entity got the version number 1 instead of the number of the last imported version. Reading the entity returned the wrong version number, and every update that creates a new version, as well as overwriting the current version, failed with a violation of the unique constraint <code>&lt;table&gt;_v_u_c</code> of the version table, so that an imported entity could not be changed in a versioned attribute anymore. The current entity now gets the version number of the last imported version. Entities imported before this fix keep the wrong version number and must be repaired in the database by setting <code>version_number</code> in the main table to the <code>version_number</code> of the version table row referenced by <code>version_id</code>.</p>
+</li>
+<li>
+<p>ECR-2006: Fixed folder updates executed as a batch, for example through the batch API without an update counter or the SDK method that updates several folders at once: a new parent or name was only stored on the folder itself, but not in the folder structure. A moved folder therefore was still found in the child and descendant searches of its old parent and not in those of the new one, and it was deleted together with its old parent. The name of a renamed or moved folder was not checked for uniqueness among the other folders in its parent, and moving a folder into its own subfolders was not rejected. Batch updates of folders now update the folder structure like single updates, reject name collisions and circles, and require write access to the new parent folders. Folders that were moved or renamed by a batch update before this fix keep their old position and name in the folder structure until they are updated again with their current parent and name.</p>
+</li>
+<li>
+<p>ECR-2007: Fixed the relation counters of the parent and child entities when relations are moved to other entities: a batch update that changed the parent or the child of a relation did not adjust the counters, so that the previous entities kept counting the relation and the new entities did not count it. In addition, two concurrent updates that moved the same relation could both decrement the counter of the original entity. A batch update now moves the counts from the previous to the new entities like a single update, concurrent updates of the same relation no longer use an outdated previous entity, and a batch update fails like a single update if the new parent or child cannot be read by the current user. Counters that drifted before this fix are not corrected. Also fixed batch updates without an update counter of entities whose type definition uses optimistic locking, which failed with a constraint violation instead of incrementing the update counter.</p>
+</li>
+<li>
+<p>ECR-2008: Fixed the order in which batch operations are executed: when an operation referenced a later operation with a batch attribute reference, the referenced operation was moved in front of the referencing one and therefore in front of all operations in between, instead of only moving the referencing operation behind it. Operations on the same entity could thus be executed in a different order than given, so that the entity ended with an older state and its versions were created in swapped order. References to read operations were not considered at all, so an operation could not reference a read operation given after it. Operations are now only moved behind the operations they reference and otherwise keep the given order. In addition, the results of the batch create, update and overwrite requests and of the batch operations request are now returned in the order of the inputs as documented, not in the order in which they were executed.</p>
+</li>
+<li>
+<p>ECR-2009: Fixed batch operations with several inputs that share a virtual ID: only the last of these inputs was processed and the others were silently dropped, although the batch reported success. This affected batch creates, updates and overwrites as well as generic batch operations, whenever a client set the virtual IDs of its inputs itself. In generic batch operations, a read operation or an import with history that shared its virtual ID with another operation also replaced that operation&#8217;s entity, so later references to the virtual ID could resolve to the wrong entity. Such a batch, and a batch with an input or operation without a virtual ID, is now rejected with an <code>IllegalAttributeValueException</code> for the attribute <code>virtualId</code> before anything is changed.</p>
+</li>
+<li>
+<p>ECR-2010: Fixed overwriting documents while they are updated concurrently: an overwrite read the current version of the document without locking it and decided which of the replaced content was no longer referenced before it stored the new content and updated the document. If another update created a new version of the document in the meantime, the overwrite changed this new version instead, and the replaced content was deleted by the purge content job although the previous version still referenced it, so that the content of this version could no longer be read. The same applied to overwrites by batch updates, which in addition did not detect a concurrent change of the update counter once the document had been found. A document is now locked before its current version is read, so that concurrent updates and overwrites of the same document wait for each other, and an overwrite whose selector no longer matches after waiting, for example because of a changed update counter, does not change the document. Content that was deleted before this fix cannot be restored.</p>
+</li>
+<li>
+<p>ECR-2011: Fixed batch updates publishing no update events: when several folders, containers, relations or documents were updated in one batch, for example by a batch update without update counters or the SDK update operations based on it, neither the before, on and after update events nor the retention prolongation and litigation hold events were published, and no update events were forwarded to the configured JMS queues. For documents this applied to updates that change neither content nor the retention date. Consumers of these events, such as listeners in extension projects and external systems reading the forwarded events, therefore missed these changes. A batch update now publishes the same events as a single update for each updated entity, so a batch of several entities results in one update event per entity.</p>
+</li>
+<li>
+<p>ECR-2012: Fixed setting and releasing the litigation hold of documents with batch updates and with the batch operation for the litigation hold: the litigation hold was only changed in the database, but the legal hold of the content was not set or released on storage profiles with hardware retention (S3 object lock, Azure legal hold). The content of a document on litigation hold could therefore be deleted on the storage once its retention period had expired, and the content of a released document stayed locked. The same applied to overwriting documents. The legal hold of the content is now set on the storage in all these cases. Documents whose litigation hold was changed this way before this fix keep the wrong legal hold on the storage until their litigation hold is set again. In addition, batch updates moved documents into the given parent folder without checking that the current user may write this folder. Such a batch update now fails and changes nothing.</p>
+</li>
+<li>
+<p>ECR-2013: Fixed <code>createOrUpdate</code> of documents, folders, containers, relations and meta data entities: a selector that matched several entities updated an arbitrary one of them, and for folders, containers, relations and meta data entities the input validation and access checks of a regular create or update were skipped. A folder without a name failed with a database error, a folder could be created in or moved to a parent folder the current user must not write, a relation could be created to an entity the current user must not see, and inheriting entities were not updated. A selector that matches more than one entity now fails with a bad request (<code>NonUniqueFeatureException</code>) and nothing is changed, and <code>createOrUpdate</code> validates and checks access like a create or update. For meta data entities, the attributes ignored in an upsert are now ignored on update, too. As before, only entities that the current user can see and that are not in the recycle bin match the selector, and concurrent calls with a selector that does not match any entity yet may each create an entity unless a unique constraint prevents that.</p>
+</li>
+<li>
+<p>ECR-2021: Fixed purging documents while they are updated concurrently: a purge selected the documents without locking them and collected the content of their versions before it deleted them. If another update created a new version of a document in the meantime, the purge deleted this version, too, but did not remove its content, which remained in the storage without being referenced by any document. A purge now locks the documents before it reads their versions, so that concurrent updates of the same documents wait for it, or it waits for them. A purge with a limit now also locks only as many documents as it deletes. Content left in the storage before this fix is not removed.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong class="big">Interface breaking changes</strong></p>
+</div>
+<div class="paragraph">
+<p><strong class="big">Configuration changes</strong></p>
+</div>
+<div class="paragraph">
+<p><strong class="big">Manual migration steps</strong></p>
+</div>
+</div>
+</details>
+</div>
 <div class="sect3">
 <h4 id="_release_notes_28_4_0_november_25_2026"><a class="anchor" href="#_release_notes_28_4_0_november_25_2026"></a><a class="link" href="#_release_notes_28_4_0_november_25_2026">Release notes 28.4.0 (November 25, 2026)</a></h4>
 <details>
@@ -29855,7 +30229,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-25 21:54:41 UTC
+Last updated 2026-12-11 09:36:59 UTC
 </div>
 </div>
 <style>
