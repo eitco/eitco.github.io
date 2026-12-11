@@ -482,6 +482,22 @@ between the STK and arveo for data migration.</p>
 </tr>
 </table>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Saperion import routes are idempotent by default (see <a href="overview.html#_idempotent_routes">idempotent import routes</a>). The JSON file of a document that has
+been imported successfully is skipped if it is put into the import directory again under the same path while the
+service is running. This applies to repeated exports of the same documents as well, because the STK usually names the JSON
+files after the document IDs. Restart the service, rename the files or configure <code>idempotent=false</code> to import them
+again.
+</td>
+</tr>
+</table>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_saperion_revision_mappers">Saperion revision mappers</h3>
@@ -1134,7 +1150,7 @@ UserId userId = userIdServiceClient.getIdByExternalId(externalUserId);</code></p
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-27 09:13:13 UTC
+Last updated 2026-12-11 17:20:38 UTC
 </div>
 </div>
 </body>

@@ -281,8 +281,26 @@ Bei der folgenden Konfiguration sind entsprechende Schlüsselwörter zu beachten
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>noop=true</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Die Quelldatei bleibt im Eingangsordner liegen. Das ist vor allem für Test- oder Kontrollszenarien hilfreich.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>idempotent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standardmäßig <code>true</code>, siehe <a href="#idempotent-routes">[idempotent-routes]</a>. Mit <code>idempotent=false</code> wird das Verhalten abgeschaltet.</p></td>
+</tr>
 </tbody>
 </table>
+<div id="idempotent-routes" class="paragraph">
+<p>Dateibasierte Routen (<code>file</code>, <code>ftp</code>, <code>ftps</code>, <code>sftp</code>) sind standardmäßig idempotent. Der Service ergänzt
+<code>idempotent=true</code> an der URI, wenn dort kein <code>idempotent</code> angegeben ist. Die Dateien werden parallel in einem
+Thread-Pool verarbeitet. Ohne diese Einstellung kann der nächste Poll eine Datei noch einmal einlesen, die gerade
+erfolgreich importiert und verschoben wurde. Der zweite Durchlauf scheitert dann mit einer <code>NoSuchFileException</code>, und
+das Verschieben in den <code>moveFailed</code>-Ordner schlägt fehl.</p>
+</div>
+<div class="paragraph">
+<p>Camel merkt sich die erfolgreich verarbeiteten Dateien (absoluter Pfad, die letzten 1000 Dateien je Route) bis zum
+Neustart des Service. Eine Datei, die während der Laufzeit unter demselben Pfad erneut abgelegt wird, wird deshalb
+übersprungen, solange sie noch in dieser Liste steht. Soll eine Datei ohne Neustart erneut importiert werden, muss sie
+umbenannt oder die Route mit <code>idempotent=false</code> konfiguriert werden. Fehlgeschlagene Dateien werden nicht vorgemerkt
+und können nach einer Korrektur erneut abgelegt werden.</p>
+</div>
 <div class="paragraph">
 <p>Die URI folgt dem Apache-Camel-Format für File-Endpunkte. Weitere Parameter wie Include-/Exclude-Filter,
 Verschiebeverhalten, Polling-Intervalle oder Locking sind in der
@@ -1224,7 +1242,7 @@ persistente Volumes eingebunden sind, wenn Dateien nach einem Neustart erhalten 
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-27 09:13:13 UTC
+Last updated 2026-12-11 17:20:38 UTC
 </div>
 </div>
 </body>

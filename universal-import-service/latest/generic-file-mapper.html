@@ -784,6 +784,28 @@ example:</p>
 </tr>
 </table>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>File import routes are idempotent by default (see <a href="overview.html#_idempotent_routes">idempotent import routes</a>). A file that has been imported successfully
+is skipped if it is put into the import directory again under the same path while the service is running.</p>
+</div>
+<div class="paragraph">
+<p>When <code>noop=true</code> is used, the files remain in the import directory. In this case, the idempotent consumer prevents the
+files from being imported again with each poll. Do not combine <code>noop=true</code> with <code>idempotent=false</code>, otherwise all files
+are imported again with every poll of the directory. Because the repository only contains the last 1000 files of a
+route, directories with more files can be imported repeatedly when <code>noop=true</code> is used. Configure a larger
+<code>idempotentRepository</code> in this case or move the imported files using the <code>move</code> parameter.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>The following example shows how to configure the generic file mapper. The example collects three properties and maps
 these and one of the predefined properties to attributes.</p>
@@ -920,7 +942,7 @@ will neither be logged nor exported to files (this is the default configuration)
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-27 09:13:13 UTC
+Last updated 2026-12-11 17:20:38 UTC
 </div>
 </div>
 </body>
