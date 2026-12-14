@@ -3,6 +3,7 @@
 
 Here you can find documentation for any version of the EITCO Integration Service deployed so far.
 
+ * [14.0.0](archive/14.0.0)
  * [13.0.4](archive/13.0.4)
  * [13.0.3](archive/13.0.3)
  * [13.0.2](archive/13.0.2)
