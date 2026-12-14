@@ -3,6 +3,7 @@
 
 Here you can find documentation for any version of the EITCO Audit Service deployed so far
 
+ * [12.0.0](archive/12.0.0)
  * [11.0.5](archive/11.0.5)
  * [11.0.4](archive/11.0.4)
  * [11.0.3](archive/11.0.3)
