@@ -27592,6 +27592,13 @@ AWS S3</p></td>
 <div class="paragraph">
 <p><strong class="big">Bug Fixes</strong></p>
 </div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-2000: Fixed deleting folders whose subfolders are deleted by a cascading foreign key, e.g. through the parent folder of the folder types of ecr-directory and ecr-webdav: since 28.4.1 such a delete failed with an InsufficientAccessRightException for a subfolder, and documents filed in a subfolder removed by the cascade kept their filing. All subfolders are now checked before anything is deleted, and deleted before their parent folder, deepest first. If subfolders keep being created in or moved into the subtree concurrently, the delete fails with the new ConcurrentFolderSubtreeChangeException (http status 409) and may be retried.</p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p><strong class="big">Interface breaking changes</strong></p>
 </div>
@@ -30263,7 +30270,7 @@ Then the legitimate user can access the original data.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-14 13:22:29 UTC
+Last updated 2026-12-14 14:29:58 UTC
 </div>
 </div>
 <style>
