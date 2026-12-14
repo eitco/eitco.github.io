@@ -1477,6 +1477,13 @@ will be disabled.</p>
 <div class="paragraph">
 <p><strong class="big">Bug Fixes</strong></p>
 </div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-2028: Enabled type-level access checks for archive-link certificates in arveo. Only users with the <code>ECR-TYPE_archive_link_certificate_*</code> authorities may read or change the certificates.</p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p><strong class="big">Interface breaking changes</strong></p>
 </div>
@@ -1486,6 +1493,16 @@ will be disabled.</p>
 <div class="paragraph">
 <p><strong class="big">Manual migration steps</strong></p>
 </div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-2028: If archive-link certificates are stored in arveo the archive-link-service needs to have enough access rights
+to read previously stored archive-link certificates and to save new ones.
+That means it must have at least <code>ECR-TYPE_archive_link_certificate_READ</code> and <code>ECR-TYPE_archive_link_certificate_INSERT</code> authorities assigned.
+Administrators that shall be able to activate/deactivate/delete archive-link certificates (e.g. via ecr-shell) need to have <code>ECR-TYPE_archive_link_certificate_WRITE</code> authorities assigned.</p>
+</li>
+</ul>
+</div>
 </div>
 </details>
 </div>
@@ -1494,7 +1511,7 @@ will be disabled.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-14 13:05:21 UTC
+Last updated 2026-12-14 14:05:48 UTC
 </div>
 </div>
 <style>
