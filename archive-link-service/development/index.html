@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.10">
-<title>EITCO ArchiveLink 17.0.6-SNAPSHOT</title>
+<title>EITCO ArchiveLink 18.0.0-SNAPSHOT</title>
 <style>
 @import "https://eitco.github.io/eitco.css";
 
@@ -15,9 +15,9 @@
 </head>
 <body class="article toc2 toc-left">
 <div id="header">
-<h1>EITCO ArchiveLink 17.0.6-SNAPSHOT</h1>
+<h1>EITCO ArchiveLink 18.0.0-SNAPSHOT</h1>
 <div id="toc" class="toc2">
-<div id="toctitle">EITCO ArchiveLink 17.0.6-SNAPSHOT</div>
+<div id="toctitle">EITCO ArchiveLink 18.0.0-SNAPSHOT</div>
 <ul class="sectlevel1">
 <li><a href="#_arveo_repository"><em>arveo</em> repository</a>
 <ul class="sectlevel2">
@@ -53,7 +53,7 @@
 </li>
 <li><a href="#_release_notes">Release Notes</a>
 <ul class="sectlevel2">
-<li><a href="#_release_notes_17_0_6_snapshot_december_15_2026">Release notes 17.0.6-SNAPSHOT (December 15, 2026)</a></li>
+<li><a href="#_release_notes_18_0_0_snapshot_december_15_2026">Release notes 18.0.0-SNAPSHOT (December 15, 2026)</a></li>
 </ul>
 </li>
 </ul>
@@ -1457,7 +1457,7 @@ will be disabled.</p>
 <h2 id="_release_notes">Release Notes</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_release_notes_17_0_6_snapshot_december_15_2026">Release notes 17.0.6-SNAPSHOT (December 15, 2026)</h3>
+<h3 id="_release_notes_18_0_0_snapshot_december_15_2026">Release notes 18.0.0-SNAPSHOT (December 15, 2026)</h3>
 <details>
 <summary class="title">Details</summary>
 <div class="content">
@@ -1473,6 +1473,13 @@ will be disabled.</p>
 </div>
 <div class="paragraph">
 <p><strong class="big">Changes</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1949: Update to Spring Boot 4.2.0</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
 <p><strong class="big">Bug Fixes</strong></p>
@@ -1496,6 +1503,49 @@ will be disabled.</p>
 <div class="ulist">
 <ul>
 <li>
+<p>ECR-1949: The docker images are now published following the registry structure of the EITCO parent POMs and are built for <code>linux/amd64</code> and <code>linux/arm64</code>.</p>
+<div class="openblock">
+<div class="content">
+<div class="paragraph">
+<p><strong>Migration guide</strong></p>
+</div>
+<div class="paragraph">
+<p>Images are pushed to <code>nexus.eitco.de/docker-ecr-&lt;repository-type&gt;/eitco/arveo/&lt;image&gt;</code> (<code>&lt;repository-type&gt;</code> is <code>prerelease</code> or <code>releases</code>) and can be pulled from <code>nexus-intern.eitco.de/docker-ecr-&lt;repository-type&gt;/eitco/arveo/&lt;image&gt;</code>.
+The image names are unchanged. Like the other images, <code>archive-link-content-repository-service</code> is now tagged with the unique build version in addition to the project version.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Image</th>
+<th class="tableblock halign-left valign-top">Old repository</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-service</code>, <code>archive-link-service-ecr-repository</code>, <code>archive-link-shell</code>, <code>archive-link-content-repository-service</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>docker-nexus.eitco.de/eitco/arveo/&lt;image&gt;</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-service-score-repository</code>, <code>archive-link-service-score-rw-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nexus-intern.eitco.de:10083/eitco/arveo/&lt;image&gt;</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="ulist">
+<ul>
+<li>
+<p>Adjust the image references in your deployments (docker compose files, helm values, etc.).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</li>
+<li>
 <p>ECR-2028: If archive-link certificates are stored in arveo the archive-link-service needs to have enough access rights
 to read previously stored archive-link certificates and to save new ones.
 That means it must have at least <code>ECR-TYPE_archive_link_certificate_READ</code> and <code>ECR-TYPE_archive_link_certificate_INSERT</code> authorities assigned.
@@ -1511,7 +1561,7 @@ Administrators that shall be able to activate/deactivate/delete archive-link cer
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 03:16:10 UTC
+Last updated 2026-12-15 15:39:16 UTC
 </div>
 </div>
 <style>
