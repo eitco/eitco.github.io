@@ -9,6 +9,7 @@ Here you can find documentation for any version of the EITCO Archive Link Servic
  * [17.0.2](archive/17.0.2)
  * [17.0.1](archive/17.0.1)
  * [17.0.0](archive/17.0.0)
+ * [16.1.3](archive/16.1.3)
  * [16.1.2](archive/16.1.2)
  * [16.1.1](archive/16.1.1)
  * [16.1.0](archive/16.1.0)
