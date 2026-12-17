@@ -3,6 +3,7 @@
 
 Here you can find documentation for any version of the EITCO Universal Import Service deployed so far.
 
+ * [11.0.0](archive/11.0.0)
  * [10.0.6](archive/10.0.6)
  * [10.0.5](archive/10.0.5)
  * [10.0.4](archive/10.0.4)
