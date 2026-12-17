@@ -3,6 +3,7 @@
 
 Here you can find documentation for any version of the EITCO Archive Link Service deployed so far.
 
+ * [18.0.0](archive/18.0.0)
  * [17.0.5](archive/17.0.5)
  * [17.0.4](archive/17.0.4)
  * [17.0.3](archive/17.0.3)
