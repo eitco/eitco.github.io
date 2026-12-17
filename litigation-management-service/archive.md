@@ -3,6 +3,7 @@
 
 Here you can find documentation for any version of the EITCO Litigation Management Service deployed so far.
 
+ * [4.0.0](archive/4.0.0)
  * [3.0.5](archive/3.0.5)
  * [3.0.4](archive/3.0.4)
  * [3.0.3](archive/3.0.3)
