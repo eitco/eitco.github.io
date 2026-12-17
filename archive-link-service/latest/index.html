@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.10">
-<title>EITCO ArchiveLink 17.0.5</title>
+<title>EITCO ArchiveLink 18.0.0</title>
 <style>
 @import "https://eitco.github.io/eitco.css";
 
@@ -15,24 +15,45 @@
 </head>
 <body class="article toc2 toc-left">
 <div id="header">
-<h1>EITCO ArchiveLink 17.0.5</h1>
+<h1>EITCO ArchiveLink 18.0.0</h1>
 <div id="toc" class="toc2">
-<div id="toctitle">EITCO ArchiveLink 17.0.5</div>
+<div id="toctitle">EITCO ArchiveLink 18.0.0</div>
 <ul class="sectlevel1">
-<li><a href="#_arveo_repository"><em>arveo</em> repository</a>
+<li><a href="#_document_storage">Document storage</a>
 <ul class="sectlevel2">
-<li><a href="#_data_model">Data model</a></li>
-<li><a href="#_configuration">Configuration</a></li>
+<li><a href="#_plugin_interface">Plugin interface</a></li>
+<li><a href="#_available_plugins">Available plugins</a></li>
+<li><a href="#_arveo_repository"><em>arveo</em> repository</a></li>
 </ul>
 </li>
-<li><a href="#_vault_certificate_storage">Vault certificate storage</a>
+<li><a href="#_certificate_storage">Certificate storage</a>
 <ul class="sectlevel2">
-<li><a href="#_configuration_2">Configuration</a></li>
-<li><a href="#_storage_structure">Storage structure</a></li>
-<li><a href="#_activating_and_deactivating_certificates">Activating and deactivating certificates</a></li>
-<li><a href="#_sap_content_service_archive_link">SAP Content Service (Archive Link)</a></li>
-<li><a href="#_document_display">Document display</a></li>
-<li><a href="#_interface_for_archiving">Interface for archiving</a></li>
+<li><a href="#_common_behavior">Common behavior</a></li>
+<li><a href="#arveo-cert-store"><em>arveo</em> certificate storage (recommended)</a></li>
+<li><a href="#vault-cert-store">Vault certificate storage</a></li>
+<li><a href="#filesystem-cert-store">Filesystem certificate storage</a></li>
+</ul>
+</li>
+<li><a href="#_barcode_endpoint">Barcode endpoint</a>
+<ul class="sectlevel2">
+<li><a href="#_installation">Installation</a></li>
+<li><a href="#_configuration_5">Configuration</a></li>
+<li><a href="#_usage">Usage</a></li>
+</ul>
+</li>
+<li><a href="#administration">Administration</a>
+<ul class="sectlevel2">
+<li><a href="#configuration-properties">Configuration Properties</a></li>
+</ul>
+</li>
+<li><a href="#sap-content-repository-configuration">SAP-side configuration of content repositories</a>
+<ul class="sectlevel2">
+<li><a href="#sap-oac0">Creating the content repository (transaction OAC0)</a></li>
+<li><a href="#sap-https">Enforcing HTTPS</a></li>
+<li><a href="#sap-connection-test">Testing the connection</a></li>
+<li><a href="#sap-send-certificate">Sending the certificate to the ArchiveLink service</a></li>
+<li><a href="#sap-activate-certificate">Activating the certificate</a></li>
+<li><a href="#sap-tls-trust">Trusting the TLS certificate of the ArchiveLink service</a></li>
 </ul>
 </li>
 <li><a href="#_archivelink_shell">ArchiveLink Shell</a>
@@ -41,14 +62,17 @@
 <li><a href="#_generating_certificates_for_repository_access">Generating Certificates for Repository Access</a></li>
 <li><a href="#_scripting">Scripting</a></li>
 <li><a href="#_commands">Commands</a></li>
-<li><a href="#_configuration_3">Configuration</a></li>
+<li><a href="#archive-link-shell-configuration">Configuration</a></li>
 </ul>
 </li>
-<li><a href="#_barcode_endpoint">Barcode endpoint</a>
+<li><a href="#background-information">Background information</a>
 <ul class="sectlevel2">
-<li><a href="#_installation">Installation</a></li>
-<li><a href="#_configuration_4">Configuration</a></li>
-<li><a href="#_usage">Usage</a></li>
+<li><a href="#sap-content-service-background">SAP Content Service (ArchiveLink)</a></li>
+</ul>
+</li>
+<li><a href="#_release_notes">Release Notes</a>
+<ul class="sectlevel2">
+<li><a href="#_release_notes_18_0_0_december_17_2026">Release notes 18.0.0 (December 17, 2026)</a></li>
 </ul>
 </li>
 </ul>
@@ -58,48 +82,138 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The EITCO ArchiveLink Service is a plugin-based implementation of the SAP ArchiveLink interface. The actual repository
-implementations are provided by plugins. The following repository plugins are available:</p>
+<p>The EITCO ArchiveLink Service is a plugin-based implementation of the SAP ArchiveLink / SAP Content Server interface. The service core
+handles the ArchiveLink HTTP protocol and the verification of signed requests. <strong>Document storage plugins</strong> store and read the
+documents. This documentation primarily focuses on the <em>arveo</em> (ECR) document storage plugin, because it is the standard plugin for production use.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>Filesystem: A simple repository implementation that uses the filesystem.</p>
-</li>
-<li>
-<p>Saperion: A repository implementation for the Saperion ECM system based on the ClassicConnector.</p>
-</li>
-<li>
-<p>ECR: A repository implementation for <em>arveo</em>.</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>The authentication of requests sent to the service is based on signatures that are validated using certificates.
+These certificates are stored separately from the document content. The ArchiveLink Service supports several
+storage technologies for storing these certificates via <strong>certificate storage plugins</strong>.</p>
+</div>
+<div class="paragraph">
+<p>In addition to the functions dealing with document storage and retrieval, the service can be configured
+to provide a barcode endpoint that can be used to send barcodes to SAP via the service.</p>
+</div>
+<div class="paragraph">
+<p>The service supports all the archiving scenarios that SAP defined for the SAP ArchiveLink / SAP Content Server interface.
+Background information on these SAP archiving scenarios is given in <a href="#background-information">Background information</a>.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_arveo_repository"><em>arveo</em> repository</h2>
+<h2 id="_document_storage">Document storage</h2>
 <div class="sectionbody">
+<div class="sect2">
+<h3 id="_plugin_interface">Plugin interface</h3>
 <div class="paragraph">
-<p>The <em>arveo</em> ECR repository connects arveo repositories to SAP using the ArchiveLink interface.</p>
+<p>Document storage plugins implement the repository SPI (module <code>archive-link-repository-spi</code>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A <code>ContentRepositoryFactory</code> creates the content repositories of the plugin and registers them in the service at
+startup.</p>
+</li>
+<li>
+<p>Each content repository uses a certificate storage, which is created by a <code>CertificateStorageFactory</code> (see
+<a href="#_certificate_storage">Certificate storage</a>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Plugins are Spring Boot auto-configurations. A plugin is active when its jar is on the classpath of the service. The
+distribution built for a plugin (module <code>packaging</code> of the plugin, for example <code>archive-link-service-ecr-repository</code>
+for <em>arveo</em>) already contains it. Additional jars can be added with the Spring Boot property <code>loader.path</code> (in the
+Docker images: <code>/app/extensions</code>).</p>
+</div>
+<div class="paragraph">
+<p>The plugin interface is reflected in the configuration. Each plugin reads its content repositories from its own
+configuration prefix. Each entry in the list <code>repositories</code> defines one content repository with the common attributes
+<code>contRepId</code>, <code>contRepDescription</code> and <code>defaultDocProt</code>, plus the attributes specific to the plugin. The certificate
+storage is configured separately under the prefix <code>certificate-storage</code>. All properties are described in
+<a href="#configuration-properties">Configuration Properties</a>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example: content repositories of the <em>arveo</em> plugin</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">arveo-repository</span>:            <span class="comment"># configuration prefix of the plugin</span>
+  <span class="key">repositories</span>:
+    - <span class="string"><span class="content">contRepId:               &quot;AB&quot;</span></span>     <span class="comment"># common attributes</span>
+      <span class="key">contRepDescription</span>:      <span class="string"><span class="delimiter">&quot;</span><span class="content">ECR repository AB</span><span class="delimiter">&quot;</span></span>
+      <span class="key">defaultDocProt</span>:          <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>
+      <span class="key">documentDefinitionName</span>:  <span class="string"><span class="delimiter">&quot;</span><span class="content">archive_link_document</span><span class="delimiter">&quot;</span></span>   <span class="comment"># plugin-specific attributes</span>
+      <span class="key">componentDefinitionName</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">archive_link_component</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A content repository ID must be unique across all active plugins. If two plugins register the same <code>contRepId</code>, the
+second registration is rejected and an error is logged.</p>
+</div>
 </div>
 <div class="sect2">
-<h3 id="_data_model">Data model</h3>
+<h3 id="_available_plugins">Available plugins</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Plugin</th>
+<th class="tableblock halign-left valign-top">Module</th>
+<th class="tableblock halign-left valign-top">Configuration prefix</th>
+<th class="tableblock halign-left valign-top">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>arveo</em> (ECR)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-ecr-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>arveo-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Production ready.</strong> Recommended for all installations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Filesystem</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-file-system-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>filesystemrepositories</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Feature complete, but intended for testing only. Not intended for production use.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Saperion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-saperion-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperionrepositories</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Experimental</strong>, not production ready. Uses the Saperion ClassicConnector. Currently not part of the build.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_arveo_repository"><em>arveo</em> repository</h3>
+<div class="paragraph">
+<p>The <em>arveo</em> ECR repository connects <em>arveo</em> repositories to SAP using the ArchiveLink interface.</p>
+</div>
+<div class="sect3">
+<h4 id="_data_model">Data model</h4>
 <div class="paragraph">
 <p>The data model contains two type definitions that are connected using a foreign key relation. The first type definition
 (<code>Document</code>) will contain the header data of SAP documents. The second definition (<code>Component</code>) will contain the binary
-content of the components. Each component is related to exactly one document by a foreign key.
+content of the components. A foreign key relates each component to exactly one document.
 Because the type definition used for the components will store binary data, it must use the object type <code>DOCUMENT</code>. The
 type definition used for the document headers should use the object type <code>CONTAINER</code>.</p>
 </div>
 <div class="paragraph">
 <p>To ensure consistency, a unique constraint using the <code>doc_id</code> and <code>repository_id</code> columns must be present on the
-document type definition and the component type definition. Additionally, a foreign key constraint using these two
-columns must be used to link a component to a single document. The type definitions must contain at least the attributes
+document type definition. The component type definition needs a unique constraint using the <code>doc_id</code>, <code>component_id</code>
+and <code>repository_id</code> columns. Additionally, a foreign key constraint using the columns <code>doc_id</code> and <code>repository_id</code>
+must be used to link a component to a single document. The type definitions must contain at least the attributes
 shown in the diagram below.</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="relation-type-model.png" alt="relation type model" width="1210" height="196">
+<img src="relation-type-model.png" alt="relation type model" width="1210" height="210">
 </div>
 <div class="title">Figure 1. The data model</div>
 </div>
@@ -150,8 +264,12 @@ can be used as long as it matches the requirements listed above. Example type de
 <code>archive-link-ecr-type-def</code> module.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_configuration">Configuration</h3>
+<div class="sect3">
+<h4 id="_configuration">Configuration</h4>
+<div class="paragraph">
+<p>The following example configures two content repositories that use different type definition pairs. The properties
+and the connection to <em>arveo</em> are described in <a href="#config-arveo-repository"><em>arveo</em> document storage plugin</a>.</p>
+</div>
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">arveo-repository</span>:
@@ -171,16 +289,156 @@ can be used as long as it matches the requirements listed above. Example type de
 </div>
 </div>
 </div>
+</div>
 <div class="sect1">
-<h2 id="_vault_certificate_storage">Vault certificate storage</h2>
+<h2 id="_certificate_storage">Certificate storage</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The Vault certificate storage provides a secure storage for certificates used to authorize requests in Hashicorp Vault.</p>
+<p>SAP sends its certificates to a content repository with a <code>putCert</code> request. The ArchiveLink service only accepts
+signed requests whose certificate was stored and then activated by an administrator. A <strong>certificate storage plugin</strong>
+stores these certificates. There are three plugins, each using a different storage technology:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Plugin</th>
+<th class="tableblock halign-left valign-top">Storage location</th>
+<th class="tableblock halign-left valign-top">Enabled by default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#arveo-cert-store"><em>arveo</em> certificate storage</a> (recommended)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Entities of the type definition <code>archive_link_certificate</code> in <em>arveo</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes (<code>certificate-storage.arveo.enabled</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#vault-cert-store">Vault certificate storage</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Secrets in the KV engine of HashiCorp Vault or OpenBao</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no (<code>certificate-storage.vault.enabled</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#filesystem-cert-store">Filesystem certificate storage</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property files in a local directory per content repository</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no (<code>certificate-storage.filesystem.enabled</code>)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <em>arveo</em> certificate storage is the recommended one if the <em>arveo</em> (ECR) document storage plugin is used. The
+certificates are then stored in the same system as the documents, no extra infrastructure is needed and several
+ArchiveLink service instances can share it.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enable <strong>exactly one</strong> certificate storage. The service does not start if no plugin or more than one plugin is enabled.
+Because the <em>arveo</em> certificate storage is enabled by default, set <code>certificate-storage.arveo.enabled: false</code> in the
+<em>arveo</em> distribution before you enable the Vault or the filesystem certificate storage.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Which plugins are available depends on the document storage plugin in use:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Document storage plugin</th>
+<th class="tableblock halign-left valign-top"><em>arveo</em></th>
+<th class="tableblock halign-left valign-top">Vault</th>
+<th class="tableblock halign-left valign-top">Filesystem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>arveo</em> (ECR)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Filesystem</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Saperion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="_common_behavior">Common behavior</h3>
+<div class="paragraph">
+<p>All certificate storage plugins work the same way:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Each content repository has its own certificate storage. Certificates are grouped by content repository ID
+(<code>contRepId</code>) and by the <code>authId</code> that SAP sends with the <code>putCert</code> request.</p>
+</li>
+<li>
+<p>A certificate stored by a <code>putCert</code> request is <strong>inactive</strong>. It authorizes requests only after an administrator has
+activated it. The <em>arveo</em> and Vault certificate storages do not store a certificate a second time if its serial number
+was already stored for the same content repository and authId. The filesystem certificate storage writes a new file
+for every <code>putCert</code> request.</p>
+</li>
+<li>
+<p>For each certificate, the plugin stores the signed CMS message of the <code>putCert</code> request (<code>putCertCmsBytes</code> or
+<code>cms_bytes</code>, hex encoded). It also stores some informational attributes: subject, issuer, serial number, validity
+(<code>notBefore</code> and <code>notAfter</code>) and fingerprint. Only the CMS message is used to verify requests.</p>
+</li>
+<li>
+<p>The service caches the activated certificates in memory and loads them on the first request to the content
+repository. The <em>arveo</em> and Vault certificate storages reload the cache every 30 seconds. The filesystem certificate
+storage watches its directories and reloads the cache about 5 seconds after a change. Activating or deactivating a
+certificate therefore takes effect without a restart, after a short delay.</p>
+</li>
+<li>
+<p>The ArchiveLink Shell commands <code>get-cert-info</code>, <code>download-certificates</code> and <code>upload-certificates</code> work with every
+plugin. You can use them to copy certificates from one server or plugin to another (see
+<a href="#_archivelink_shell">ArchiveLink Shell</a>). Certificates uploaded this way still have to be activated.</p>
+</li>
+</ul>
+</div>
 </div>
 <div class="sect2">
-<h3 id="_configuration_2">Configuration</h3>
+<h3 id="arveo-cert-store"><em>arveo</em> certificate storage (recommended)</h3>
 <div class="paragraph">
-<p>Access to a Vault instance is configured using command line arguments:</p>
+<p>The <em>arveo</em> certificate storage (module <code>archive-link-ecr-certificate-storage</code>) stores each certificate as an entity of
+the container type definition <code>archive_link_certificate</code> in <em>arveo</em>. The ArchiveLink service accesses <em>arveo</em> with the
+same client and credentials that the <em>arveo</em> repository uses (see <a href="#_arveo_repository"><em>arveo</em> repository</a>), so the certificate storage
+needs no connection settings of its own.</p>
+</div>
+<div class="sect3">
+<h4 id="_type_definition">Type definition</h4>
+<div class="paragraph">
+<p>The <code>archive_link_certificate</code> type definition is located in the module <code>archive-link-ecr-certificate-type-def</code>. Like the document and component
+type definitions, this jar must be on the classpath of the <em>arveo</em> content repository service, so that <em>arveo</em> creates
+the type definition.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -189,45 +447,241 @@ can be used as long as it matches the requirements listed above. Example type de
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Argument</th>
+<th class="tableblock halign-left valign-top">Attribute</th>
 <th class="tableblock halign-left valign-top">Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spring.cloud.vault.host</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The hostname or IP address of the Vault instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>repository_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The content repository ID (case sensitive)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spring.cloud.vault.port</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The port number of the Vault instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>auth_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authId sent by SAP with the <code>putCert</code> request</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spring.cloud.vault.scheme</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Vault URL scheme (http or https)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>serial_number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The serial number of the certificate</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spring.cloud.vault.authentication</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The authentication mechanism used to access Vault.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive_link_tenant_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ArchiveLink tenant (see below)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>active</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> if the certificate can be used to authorize requests. New certificates have <code>false</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>subject</code>, <code>issuer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Subject and issuer DN of the certificate (informational)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>not_before</code>, <code>not_after</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validity of the certificate (informational)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fingerprint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fingerprint of the certificate (informational)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cms_bytes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The signed CMS message of the <code>putCert</code> request, hex encoded</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Various authentication mechanisms are available. Details can be found in the
-<a href="https://docs.spring.io/spring-cloud-vault/docs/current/reference/html/index.html#vault.config.authentication">Spring Cloud Vault documentation</a>.</p>
+<p>The combination of <code>repository_id</code>, <code>auth_id</code>, <code>serial_number</code> and <code>archive_link_tenant_id</code> is unique (index
+<code>archive_link_certificates_idx</code>). All attributes except <code>active</code> are read only.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="arveo-cert-store-authorities">Required authorities</h4>
+<div class="paragraph">
+<p>The type definition has <em>arveo</em> type-level access checks enabled (<code>@AccessChecks(true)</code>). A user can only access the
+certificates if they have been assigned the authorities below. Assign them as roles in the identity provider (for
+example as Keycloak realm roles). Authorities consist of the prefix <code>ECR-TYPE_</code>, the name of the type definition and
+the access right (see the <em>arveo</em> documentation, "Permissions on type definitions").</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Who</th>
+<th class="tableblock halign-left valign-top">Required authorities</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Administrators who activate or deactivate certificates</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ECR-TYPE_archive_link_certificate_READ</code><br>
+<code>ECR-TYPE_archive_link_certificate_UPDATE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>READ</code> to find the certificates, <code>UPDATE</code> to change the attribute <code>active</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The (technical) user the ArchiveLink service uses to access <em>arveo</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ECR-TYPE_archive_link_certificate_READ</code><br>
+<code>ECR-TYPE_archive_link_certificate_INSERT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>READ</code> to load the activated certificates, <code>INSERT</code> to store the certificates sent by <code>putCert</code> requests</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Instead of <code>UPDATE</code>, the authority <code>ECR-TYPE_archive_link_certificate_WRITE</code> can be used. It also includes <code>INSERT</code>,
+<code>DELETE</code> and the other write rights. The global authorities <code>ECR_ALL_TYPES_READ</code> and <code>ECR_ALL_TYPES_WRITE</code> grant the
+corresponding rights on all type definitions. Note that <code>WRITE</code> does not include <code>READ</code>, so a user who activates
+certificates always needs a read authority as well.</p>
+</div>
+<div class="paragraph">
+<p>Users without these authorities cannot read or change the certificates. <em>arveo</em> rejects such requests with an access
+denied error.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Activating a certificate grants an SAP system access to the content repository. Assign the <code>UPDATE</code> (or <code>WRITE</code>)
+authority only to administrators. Do not give it to the user of the ArchiveLink service.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Earlier versions handled access checks differently. When updating, grant the authorities above to the user of the
+ArchiveLink service and to the administrators <strong>before</strong> rolling out the new version. Otherwise the service can no
+longer read its certificates and rejects all signed SAP requests.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_2">Configuration</h4>
+<div class="paragraph">
+<p>The <em>arveo</em> certificate storage is enabled by default in the <em>arveo</em> distribution. The example shows its two
+properties: <code>enabled</code> switches the plugin on, <code>archive-link-tenant</code> selects the ArchiveLink tenant whose certificates
+the service stores and reads. Clustered instances of the service share one tenant. The properties are described in
+<a href="#config-arveo-cert-store"><em>arveo</em> certificate storage plugin</a>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">certificate-storage</span>:
+  <span class="key">arveo</span>:
+    <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span>
+    <span class="key">archive-link-tenant</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">default</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_activating_and_deactivating_certificates">Activating and deactivating certificates</h4>
+<div class="paragraph">
+<p>To activate a certificate, set the attribute <code>active</code> of its <code>archive_link_certificate</code> entity to <code>true</code>. To deactivate
+it, set the attribute to <code>false</code>. You can do this with any <em>arveo</em> client, for example the <em>arveo</em> REST API or the
+<em>arveo</em> SDK. Search for the entity by <code>repository_id</code>, <code>auth_id</code> and <code>serial_number</code>. The user needs the authorities
+<code>ECR-TYPE_archive_link_certificate_READ</code> and <code>ECR-TYPE_archive_link_certificate_UPDATE</code> (see
+<a href="#arveo-cert-store-authorities">Required authorities</a>).</p>
+</div>
+<div class="sect4">
+<h5 id="_using_the_arveo_shell">Using the <em>arveo</em> shell</h5>
+<div class="paragraph">
+<p>The easiest way to activate certificates is the <em>arveo</em> shell (ecr-shell). How to start the shell and how to log in is
+described in the shell chapter of the <em>arveo</em> documentation. Log in with <code>login</code> as a user who has the authorities
+<code>ECR-TYPE_archive_link_certificate_READ</code> and <code>ECR-TYPE_archive_link_certificate_UPDATE</code> (see
+<a href="#arveo-cert-store-authorities">Required authorities</a>).</p>
+</div>
+<div class="paragraph">
+<p>Optionally, show the attributes of the type definition first:</p>
+</div>
+<div class="listingblock">
+<div class="title">Inspecting the type definition</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">ecr:&gt;type --name archive_link_certificate</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then look at the certificates that were already uploaded. The following command lists all certificates that are not
+activated yet, sorted by content repository:</p>
+</div>
+<div class="listingblock">
+<div class="title">Listing the inactive certificates</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">ecr:&gt;select --from archive_link_certificate --where &quot;active is-false&quot; --attributes repository_id,id,active,subject,not_before,serial_number --orderBy repository_id:asc,active</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The column <code>id</code> contains the ID of the entity, which is needed to change it. Use <code>repository_id</code>, <code>subject</code> and
+<code>serial_number</code> to identify the certificate that SAP sent. Omit the <code>--where</code> option to list all certificates,
+including the activated ones.</p>
+</div>
+<div class="paragraph">
+<p>Finally, change the activation status of a certificate by its ID:</p>
+</div>
+<div class="listingblock">
+<div class="title">Activating a certificate</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">ecr:&gt;update-entity --type archive_link_certificate --id 28312424415233 --attributes active=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To deactivate a certificate, use <code>--attributes active=false</code> instead.</p>
+</div>
+<div class="paragraph">
+<p>The ArchiveLink service reloads the activated certificates every 30 seconds. The change takes effect after this short
+delay. A restart is not required.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_storage_structure">Storage structure</h3>
+<h3 id="vault-cert-store">Vault certificate storage</h3>
 <div class="paragraph">
-<p>Certificates are stored as secrets in Vault&#8217;s KV engine. Each secret is stored in a separate path consisting of the
-content repository ID, the authId and the certificate&#8217;s serial number:</p>
+<p>The Vault certificate storage (module <code>archive-link-vault-certificate-storage</code>) stores the certificates as secrets in
+the KV (version 2) engine of HashiCorp Vault or OpenBao.</p>
+</div>
+<div class="sect3">
+<h4 id="_configuration_3">Configuration</h4>
+<div class="paragraph">
+<p>Enable the plugin with <code>certificate-storage.vault.enabled: true</code>. In the <em>arveo</em> distribution, also disable the <em>arveo</em>
+certificate storage:</p>
+</div>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">certificate-storage</span>:
+  <span class="key">arveo</span>:
+    <span class="key">enabled</span>: <span class="string"><span class="content">false</span></span>
+  <span class="key">vault</span>:
+    <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span></code></pre>
+</div>
 </div>
 <div class="paragraph">
-<div class="title">Vault permissions</div>
-<p>To store the certificates in vault, the vault certificate storage logic needs to have proper access rights to adjust
-the vault data below the storage root path. The required access rights need to be granted by an access policy as  shown
-below.</p>
+<p>The connection to Vault is configured with the Spring Cloud Vault properties (<code>spring.cloud.vault.*</code>). These and the
+other properties of the plugin are described in <a href="#config-vault-cert-store">Vault certificate storage plugin</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_storage_structure">Storage structure</h4>
+<div class="paragraph">
+<p>All certificates are stored below the following storage root path:</p>
 </div>
 <div class="listingblock">
 <div class="title">Storage root path</div>
@@ -235,14 +689,9 @@ below.</p>
 <pre class="CodeRay highlight"><code>secret/eitco-archive-link/certificates</code></pre>
 </div>
 </div>
-<div class="listingblock">
-<div class="title">Policy to grant access rights to storage root path</div>
-<div class="content">
-<pre class="CodeRay highlight"><code>  vault policy write archive-link-service -&lt;&lt;EOF
-    path &quot;secret/data/eitco-archive-link/certificates/*&quot; {capabilities = [&quot;create&quot;, &quot;read&quot;, &quot;update&quot;, &quot;patch&quot;, &quot;delete&quot;, &quot;list&quot;] }
-    path &quot;secret/metadata/eitco-archive-link/certificates/*&quot; {capabilities = [&quot;list&quot;] }
-EOF</code></pre>
-</div>
+<div class="paragraph">
+<p>Each certificate is stored as a separate secret. Its path consists of the content repository ID, the authId and the
+serial number of the certificate:</p>
 </div>
 <div class="listingblock">
 <div class="title">Example path</div>
@@ -263,11 +712,31 @@ EOF</code></pre>
 </li>
 </ul>
 </div>
+</div>
+<div class="sect3">
+<h4 id="_vault_permissions">Vault permissions</h4>
 <div class="paragraph">
-<p>The current content of the certificate storage can be viewed and edited using Vault&#8217;s <a href="https://www.vaultproject.io/docs">CLI</a>.</p>
+<p>The ArchiveLink service must be allowed to read and change the data below the storage root path. Grant these access
+rights with a policy like the following:</p>
+</div>
+<div class="listingblock">
+<div class="title">Policy to grant access rights to storage root path</div>
+<div class="content">
+<pre class="CodeRay highlight"><code>  vault policy write archive-link-service -&lt;&lt;EOF
+    path &quot;secret/data/eitco-archive-link/certificates/*&quot; {capabilities = [&quot;create&quot;, &quot;read&quot;, &quot;update&quot;, &quot;patch&quot;, &quot;delete&quot;, &quot;list&quot;] }
+    path &quot;secret/metadata/eitco-archive-link/certificates/*&quot; {capabilities = [&quot;list&quot;] }
+EOF</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_viewing_certificates">Viewing certificates</h4>
+<div class="paragraph">
+<p>You can view and edit the content of the certificate storage with the
+<a href="https://developer.hashicorp.com/vault/docs/commands">Vault CLI</a>.</p>
 </div>
 <div class="paragraph">
-<p>For example, to list all authIds for a specific repository, one would use the following command:</p>
+<p>For example, the following command lists all authIds of a content repository:</p>
 </div>
 <div class="listingblock">
 <div class="title">Listing all authIds</div>
@@ -276,7 +745,7 @@ EOF</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Respectively, to list all certificates of one authId, one would use the command</p>
+<p>This command lists all certificates of one authId:</p>
 </div>
 <div class="listingblock">
 <div class="title">Listing all certificates of one authId</div>
@@ -285,7 +754,7 @@ EOF</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The CLI can be used to view a specific certificate&#8217;s details, too:</p>
+<p>This command shows the details of one certificate:</p>
 </div>
 <div class="listingblock">
 <div class="title">Viewing a certificate</div>
@@ -308,6 +777,7 @@ version            1
 Key                Value
 ---                -----
 active             true
+fingerPrint        5f88e90e2f8eeefc9647b5160a38bd7dc2987711
 issuer             CN=EIT-BLN-NB132, OU=WINI, O=EITCO, C=DE
 notAfter           2034-09-06 07:50:46
 notBefore          2019-09-10 07:50:46
@@ -317,14 +787,10 @@ subject            CN=EIT-BLN-NB132, OU=WINI, O=EITCO, C=DE</code></pre>
 </div>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_activating_and_deactivating_certificates">Activating and deactivating certificates</h3>
+<div class="sect3">
+<h4 id="_activating_and_deactivating_certificates_2">Activating and deactivating certificates</h4>
 <div class="paragraph">
-<p>New certificates are deactivated by default and have to be activated before they can be used to authorize requests.
-Each certificate has an <code>active</code> flag for that purpose.</p>
-</div>
-<div class="paragraph">
-<p>Use the following commands to activate or deactivate a certificate:</p>
+<p>Each certificate secret has an <code>active</code> flag. Use the following commands to activate or deactivate a certificate:</p>
 </div>
 <div class="listingblock">
 <div class="title">Activating a certificate</div>
@@ -339,137 +805,1285 @@ Each certificate has an <code>active</code> flag for that purpose.</p>
 </div>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_sap_content_service_archive_link">SAP Content Service (Archive Link)</h3>
-<div class="paragraph">
-<p>By archiving or exporting print lists, documents and data, an improved performance of your SAP environment is immediately noticeable.</p>
-</div>
-<div class="paragraph">
-<p>The SAP user does not need any special training, as the existing SAP document viewer is used in the usual SAP specialist application to display documents. A special ViewClient rollout is therefore superfluous.</p>
-</div>
-<div class="paragraph">
-<p>{provider-name} Content Server supports all SAP archiving scenarios such as: early recording, simultaneous recording, late recording without barcode, late recording with barcode up to support of the SAP business workflow.</p>
-</div>
-<div class="sect3">
-<h4 id="_standardized_sap_archivelink_interface">Standardized SAP ArchiveLink interface</h4>
-<div class="paragraph">
-<p>In this chapter a detailed description of the Standardized SAP ArchiveLink ™ interface as well as the certification for SAP ArchiveLink 7.20 is provided.</p>
-</div>
-<div class="paragraph">
-<p>The {provider-name} Archive Link Server fully implements the SAP Archive Link Standard and is certified for SAP and SAP / HANA. SAP basic knowledge is sufficient for the administration of the integration. The {provider-name} Archive Link supports all SAP releases from R / 3.</p>
-</div>
-<div class="paragraph">
-<p>The {provider-name} Archive Link offers the <em>{product-name}</em> repository to store the SAP business objects in accordance with GOBD and GoBS and thus supports legally secure archiving.</p>
-</div>
-</div>
 </div>
 <div class="sect2">
-<h3 id="_document_display">Document display</h3>
+<h3 id="filesystem-cert-store">Filesystem certificate storage</h3>
 <div class="paragraph">
-<p>In this chapter document display using standard SAP functions is described. All digitized documents stored via the Archive Link can be displayed with the SAP Standard Viewer. It is possible to use the additional component {provider-name} Web Viewer via the {provider-name} Archive Link to display digitized invoices, delivery notes, etc. inside or outside in every web portal and to add comments / annotations.</p>
+<p>The filesystem certificate storage (module <code>archive-link-file-system-certificate-storage</code>) stores the certificates as
+files in a local directory per content repository. It is easy to set up, which makes it a good fit for tests and
+single-instance installations. Several service instances can only share it through a shared file system.</p>
 </div>
 <div class="sect3">
-<h4 id="_support_of_all_archiving_scenarios">Support of all archiving scenarios</h4>
+<h4 id="_configuration_4">Configuration</h4>
 <div class="paragraph">
-<p>There are two ways of working when processing incoming documents. The early recording - the receipt - is provided at the earliest possible point in time in the process in digital form, and on the other hand the late recording. Here, the entire processing is done in the same way as before the use of SAP. The paper document continues to flow through the full process until at some point it is scanned and archived.</p>
+<p>The example enables the plugin and assigns a storage directory to each content repository under <code>storage-paths</code>. A
+directory is required for every content repository. The properties are described in <a href="#config-filesystem-cert-store">Filesystem certificate storage plugin</a>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">certificate-storage</span>:
+  <span class="key">arveo</span>:
+    <span class="key">enabled</span>: <span class="string"><span class="content">false</span></span>   <span class="comment"># only needed in the arveo distribution</span>
+  <span class="key">filesystem</span>:
+    <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span>
+    <span class="key">storage-paths</span>:
+      <span class="key">FS</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">archive-link-service-data/server/contReps/FS/authIds</span><span class="delimiter">&quot;</span></span>
+      <span class="key">AB</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">archive-link-service-data/server/contReps/AB/authIds</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_late_entry_with_barcode_paper_based">Late entry with barcode (paper-based)</h4>
+<h4 id="_storage_structure_2">Storage structure</h4>
 <div class="paragraph">
-<p>An invoice is recorded with a barcode, the accounting department records the posting:</p>
+<p>Each authId has its own subdirectory below the storage directory of the content repository:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="filesystem-cert-store-structure.png" alt="filesystem cert store structure" width="373" height="152">
+</div>
+<div class="title">Figure 2. Structure of the filesystem certificate storage</div>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>At the beginning of the processing sequence after receipt of the mail, the incoming document is directly provided with a barcode sticker on the first side (e.g. by means of a barcode roll / label).</p>
+<p><code>certs-inbox</code>: A <code>putCert</code> request stores a new certificate in this directory. The file name is the time of the
+request (UTC) followed by <code>_certdata.properties</code>.</p>
 </li>
 <li>
-<p>Incoming documents are initially generated using SAP transactions (e.g. FB60 or MIGO) SAP objects. When the documents are posted later, there is an automatic barcode query. So that the barcode can later be assigned to the corresponding document, the barcode is recorded with a handheld barcode scanner, for example, and the result is automatically transferred to the SAP dialog window. Alternatively, the barcode can also be read and typed into the data entry mask.</p>
-</li>
-<li>
-<p>With transaction OAM1, all SAP objects that are provided with a barcode are visible.</p>
-</li>
-<li>
-<p>The paper document goes through a paper-based approval process and finally scanned to SAP for digitization to complete the booking.</p>
+<p><code>certs-activated</code>: Contains the activated certificates. Only files ending with <code>_certdata.properties</code> are read.</p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>Each file uses the XML properties format. The property <code>putCertCmsBytes</code> contains the signed CMS message. All other
+properties are only informational.</p>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_document_scanning_barcode_autom_read_out_and_assigned_to_the_business_object_in_sap">Document scanning, barcode autom. read out and assigned to the business object in SAP</h4>
+<h4 id="_activating_and_deactivating_certificates_3">Activating and deactivating certificates</h4>
+<div class="paragraph">
+<p>To activate a certificate, move its file from <code>certs-inbox</code> to <code>certs-activated</code>. To deactivate it, move the file out
+of <code>certs-activated</code> (for example back to <code>certs-inbox</code>) or delete it.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_barcode_endpoint">Barcode endpoint</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The barcode plugin provides a REST API to send barcodes to SAP. The API is secured using either OAuth2 or an API key.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The security method used for the barcode endpoint does not affect the certificate-based security used for the
+ArchiveLink HTTP endpoints.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The barcode endpoint is only required if barcodes are to be sent to SAP via the ArchiveLink server. The archiving
+scenarios that use barcodes are described in the background information <a href="#sap-content-service-background">SAP Content Service (ArchiveLink)</a>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Barcode endpoint often not required</div>
+<div class="paragraph">
+<p>In many installations the barcode endpoint is not needed, either because the archiving scenario does not use barcodes
+or because the barcode information is sent to SAP by some other communication path.</p>
+</div>
+<div class="paragraph">
+<p>If the barcode endpoint is not required, disable it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
+  <span class="key">barcode-endpoint-enabled</span>: <span class="string"><span class="content">false</span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The same can be set as property or program argument: <code>archive-link.barcode-endpoint-enabled=false</code>.</p>
+</div>
+<div class="paragraph">
+<p>When the endpoint is disabled, the SAP JCo libraries are not needed at all. They do not have to be downloaded, provided
+or kept up to date. The SAP JCo configuration (<code>archive-link.sap.jco.*</code>) and the security settings of the endpoint can
+be omitted as well.</p>
+</div>
+<div class="paragraph">
+<p>The switch is only relevant for distributions that contain the barcode plugin. If the plugin is not installed, there
+is no barcode endpoint anyway.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_installation">Installation</h3>
+<div class="paragraph">
+<p>The plugin must be added to the ArchiveLink service&#8217;s libs directory. There are two packages, one contains the required
+libraries for OAuth2 security and the other one the libraries for the API key security:</p>
+</div>
 <div class="ulist">
 <ul>
 <li>
-<p>The documents that have already been provided with a barcode and recorded using a hand scanner are then scanned in batches (document separation via barcode), and the barcode is read out.
-The scanning software sends the content including the recognized barcode to the {provider-name} Archive Link Server. This links the archived documents with the SAP business object (TA01). This process, namely the linking of a document with a "waiting", i.e. previously created SAP object, is known as "late archiving". In SAP, the data in the archive can then be accessed directly via the booking record with a click of the mouse without leaving SAP.</p>
+<p><code>archive-link-barcode-packaging-jco-oauth2</code></p>
 </li>
 <li>
-<p>The payment can now be triggered as a result of the complete approval process in SAP.</p>
+<p><code>archive-link-barcode-packaging-jco-apikey</code></p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>Both consist of a ZIP archive, which must be extracted to the service&#8217;s libs directory.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Due to licensing restrictions, the JCo library used to connect to SAP is not contained in the plugin&#8217;s delivery packages
+and must be provided by the customer. It has to be placed in the service&#8217;s libs directory like the plugin libraries.
+This is not required if the barcode endpoint is disabled (see above).
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_5">Configuration</h3>
+<div class="paragraph">
+<p>The plugin uses SAP JCo to connect to the SAP system. JCo supports multiple destinations to individual systems. Each
+destination supports a wide range of configuration parameters, because of which the configuration is kept very general
+and accepts a map of key-value pairs. The available parameters can be found in the SAP documentation. The following
+example shows a minimal set of parameters used to connect to an SAP system using a destination called <code>test</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">SAP JCo configuration</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
+  <span class="key">sap</span>:
+    <span class="key">jco</span>:
+      <span class="key">destinations</span>:
+        <span class="key">test</span>:
+          <span class="key">properties</span>:
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.ashost]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;ip or dns name&gt;</span><span class="delimiter">&quot;</span></span>
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.sysnr]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">00</span><span class="delimiter">&quot;</span></span>
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.client]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">100</span><span class="delimiter">&quot;</span></span>
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.user]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;username&gt;</span><span class="delimiter">&quot;</span></span>
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.passwd]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;password&gt;</span><span class="delimiter">&quot;</span></span>
+            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.lang]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">de</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The plugin supports the configuration of multiple destinations, but currently only one destination can be used to send
+barcodes. If more than one destination is configured, the destination to use must be set using the property
+<code>archive-link.sap.jco.destinationToUse</code>. All properties of the plugin are described in <a href="#config-barcode">Barcode plugin</a>.</p>
 </div>
 <div class="sect3">
-<h4 id="_early_capture_with_barcode_paper_based">Early capture with barcode (paper-based)</h4>
+<h4 id="_api_key_security">API key security</h4>
 <div class="paragraph">
-<p>An invoice is recorded with metadata and sent directly to SAP:</p>
+<p>The API key security plugin expects a header called <code>API-Key</code> in each request. The header must contain a valid API key,
+which must be configured as shown in the following example. The parameter accepts a comma-separated list of allowed keys.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
+  <span class="key">security</span>:
+    <span class="key">api-key</span>:
+      <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span>
+      <span class="key">keys</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">changeme,anotherone</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>When the incoming document is filed with a barcode at the beginning of the processing sequence after the incoming mail, it is provided with a barcode sticker directly on the first page. This is followed by the central scanning point in the inbox with the process of digitization (scanning). The capture software reads the barcode, which also serves as a document separator. The barcode read out is reported to SAP together with the document ID via the interface of the {provider-name} ArchiveLink.</p>
-</div>
-<div class="paragraph">
-<p>The paper document goes through the paper-based approval process.</p>
-</div>
-<div class="paragraph">
-<p>During the posting (creation of the business object in SAP), for example, the employee can read the barcode of the document with a wand or barcode gun and automatically transfers the result to the SAP dialog box. Alternatively, the barcode can also be read and manually entered into the data entry mask. SAP then connects the business object in SAP with the digital document stored by the {provider-name} Archive Link. In SAP, the data in the archive can then be accessed directly via the booking record with a click of the mouse without leaving SAP.</p>
+<p>The API key security is contained in the package <code>archive-link-barcode-packaging-jco-apikey</code> and is enabled by default.
+The properties are described in <a href="#config-security">Security of the REST API and the actuator endpoints</a>.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_early_capture_with_without_barcode_sap_business_process">Early capture with / without barcode (SAP business process)</h4>
+<h4 id="_oauth2_security">OAuth2 security</h4>
 <div class="paragraph">
-<p>An invoice is captured with metadata and sent directly to SAP.</p>
+<p>The OAuth2 security is contained in the package <code>archive-link-barcode-packaging-jco-oauth2</code>. It is disabled by default.
+Enable it and configure it as any other OAuth2 resource server using Spring Security settings, as shown in the
+following example.</p>
+</div>
+<div class="listingblock">
+<div class="title">resource server configuration</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
+  <span class="key">security</span>:
+    <span class="key">oauth2</span>:
+      <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span>
+<span class="key">spring</span>:
+  <span class="key">security</span>:
+    <span class="key">oauth2</span>:
+      <span class="key">resourceserver</span>:
+        <span class="key">jwt</span>:
+          <span class="key">issuer-uri</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">http://localhost:8180/realms/TestRealm</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>The central scanning point digitizes the incoming documents and the capture software reads out the barcode and other metadata if necessary. Any existing barcode also serves as a document separator. The read barcode is sent together with the metadata via the interface to the {provider-name} ArchiveLink.</p>
-</div>
-<div class="paragraph">
-<p>The {provider-name} Archive Link starts a SAP business process for checking incoming invoices based on the met data and transfers this to the SAP process.
-The approval process and everything else take place without further use of the {provider-name} Archive Link in SAP.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_late_capture_without_barcode">Late capture without barcode</h4>
-<div class="paragraph">
-<p>The invoice is digitized and the content is transferred to SAP via the {provider-name} archive link, but not linked to a business object. All further work steps are carried out manually in SAP.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_simultaneous_capture">Simultaneous capture</h4>
-<div class="paragraph">
-<p>At the time of processing the security-critical data, e.g. personnel data, the scanning of documents for this process is triggered at the office of the clerk. All further steps, such as inserting it into the personnel file, then take place at the office of the clerk.</p>
+<p>Further settings, for example the required authorities and the audience check, are described in <a href="#config-security">Security of the REST API and the actuator endpoints</a>.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_interface_for_archiving">Interface for archiving</h3>
+<h3 id="_usage">Usage</h3>
 <div class="paragraph">
-<p>Here the interface for linking and archiving in late / early archiving is described.</p>
+<p>The barcode endpoint client can be used to send barcode confirmation requests. The client is currently only available
+for Spring applications and is provided by the following auto starter dependency:</p>
+</div>
+<div class="listingblock">
+<div class="title">maven dependency</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="xml"><span class="tag">&lt;dependency&gt;</span>
+    <span class="tag">&lt;groupId&gt;</span>de.eitco.archive.link<span class="tag">&lt;/groupId&gt;</span>
+    <span class="tag">&lt;artifactId&gt;</span>archive-link-barcode-client<span class="tag">&lt;/artifactId&gt;</span>
+<span class="tag">&lt;/dependency&gt;</span></code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>The barcode must be saved to SAP. In SAP, a suitable entry is created in the SAP barcode table BDS_BAR_IN and linked to the SAP invoice object (SAP TA OAM1).</p>
+<p>The auto starter registers a bean of type <code>de.eitco.archive.link.barcode.client.BarcodeClient</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="_client_configuration">Client configuration</h4>
+<div class="paragraph">
+<p>By default, the client uses OAuth2 to authenticate. The configuration uses the default Spring Security parameters as
+shown in the following example:</p>
+</div>
+<div class="listingblock">
+<div class="title">configuring OAuth2 client authentication</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">spring</span>:
+  <span class="key">security</span>:
+    <span class="key">oauth2</span>:
+      <span class="key">client</span>:
+        <span class="key">registration</span>:
+          <span class="key">keycloak-client-credentials</span>:
+            <span class="key">provider</span>: <span class="string"><span class="content">keycloak</span></span>
+            <span class="key">client-id</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">techclient</span><span class="delimiter">&quot;</span></span>
+            <span class="key">client-secret</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;client secret&gt;</span><span class="delimiter">&quot;</span></span>
+            <span class="key">authorization-grant-type</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">client_credentials</span><span class="delimiter">&quot;</span></span>
+        <span class="key">provider</span>:
+          <span class="key">keycloak</span>:
+            <span class="key">issuer-uri</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">http://localhost:8180/realms/TestRealm</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>{provider-name} Archive Link Service has a REST interface to which you can send a barcode and the type of document.</p>
+<p>To use the API key method instead, simply configure an API key. Once an API key is configured, the OAuth2 authentication
+will be disabled.</p>
+</div>
+<div class="listingblock">
+<div class="title">API key configuration</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link-barcode-client</span>:
+  <span class="key">api-key</span>: <span class="string"><span class="content">changeme</span></span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="administration">Administration</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="configuration-properties">Configuration Properties</h3>
+<div class="paragraph">
+<p>The ArchiveLink service is a Spring Boot application. It reads its configuration from the usual Spring Boot sources,
+for example the <code>application.yaml</code> file of the distribution, environment variables, program arguments
+(<code>--archive-link.urlPath=/Archiv/sarliis.dll</code>) or the EITCO config service (see <code>spring.config.import</code> below).
+Spring Boot&#8217;s relaxed binding applies: <code>archive-link.url-path</code> and <code>archive-link.urlPath</code> are the same property, and
+the environment variable <code>ARCHIVELINK_URLPATH</code> sets it as well.</p>
 </div>
 <div class="paragraph">
-<p>The {provider-name} Archive Link archives the object, creates s SAPDOCID and reports this to SAP so that an entry is created in the link table TA01.</p>
+<p>The following sections describe the properties defined by the service and by its plugins, plus the most important
+standard Spring Boot properties. The properties of a plugin are only evaluated if the plugin is installed.</p>
+</div>
+<div class="sect3">
+<h4 id="config-general">General configuration</h4>
+<div class="sect4">
+<h5 id="_service">Service</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.application.name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-service</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the service. It is used as the application name when loading the configuration from the config service. With
+<a href="#config-security">OAuth2 security</a> enabled, it is also the audience that the access tokens must contain.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.config.import</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>optional:configserver:, optional:vault://</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional configuration sources. By default, the service loads its configuration from the EITCO config service and
+from Vault, if they are available.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>server.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8080</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The HTTP port of the service.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.urlPath</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/archive-link</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL path of the ArchiveLink HTTP interface. SAP sends its requests to this path (field "HTTP Script" of the
+content repository in SAP, see <a href="#sap-content-repository-configuration">SAP-side configuration of content repositories</a>). A request to the root path <code>/</code> is forwarded
+to a <code>serverInfo</code> request, whose result is shown as HTML.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.pVersion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0046</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The version of the SAP Content Server HTTP interface that the service reports in the <code>serverInfo</code> response. The
+version entered in SAP is described in <a href="#sap-content-repository-configuration">SAP-side configuration of content repositories</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>loader.path</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional directories or jars that are added to the classpath, for example additional plugins. In the Docker images,
+this is <code>/app/extensions</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="config-security">Security of the REST API and the actuator endpoints</h5>
+<div class="paragraph">
+<p>Requests to the ArchiveLink HTTP interface are authorized by signatures and certificates (see
+<a href="#_certificate_storage">Certificate storage</a>). The settings below only protect the REST API below <code>/api/</code> (for example the
+<a href="#_barcode_endpoint">barcode endpoint</a>) and the Spring Boot actuator endpoints. The security modules are shipped with
+the packages of the barcode plugin: the API key security with <code>archive-link-barcode-packaging-jco-apikey</code>, the OAuth2
+security with <code>archive-link-barcode-packaging-jco-oauth2</code>. Install only one of them. If no security module is
+installed, all requests to <code>/api/**</code> are rejected and the actuator endpoints are not protected.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.api-key.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the API key security, if its module is installed. Requests to <code>/api/**</code> must contain one of the configured
+keys in the HTTP header <code>API-Key</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.api-key.keys</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List (or comma-separated string) of the accepted API keys. If no key is configured, all requests to <code>/api/**</code> are
+rejected.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.oauth2.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the OAuth2 security, if its module is installed. It must be set explicitly. Requests to <code>/api/**</code> must contain a valid JWT access token as bearer token. The
+authorities of a token are taken from its claims <code>scope</code> and <code>authorities</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.oauth2.enforce-audience</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, the audience (<code>aud</code> claim) of the token must contain the value of <code>spring.application.name</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.oauth2.api-authority</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated list of authorities. A request to <code>/api/**</code> needs one of them. If not set, every authenticated request
+is accepted.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.security.oauth2.actuator-authority</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated list of authorities. A request to an actuator endpoint other than <code>health</code> and <code>info</code> needs one of
+them. If not set, the actuator endpoints are not protected.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.security.oauth2.resourceserver.jwt.issuer-uri</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The issuer of the access tokens, for example <code><a href="https://&lt;keycloak-host&gt;/realms/&lt;realm&gt" class="bare">https://&lt;keycloak-host&gt;/realms/&lt;realm&gt</a>;</code>. Required for OAuth2 security.
+See the Spring Security documentation for further resource server settings.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="config-request-logging">Request logging</h5>
+<div class="paragraph">
+<p>The service can log every HTTP request with Spring&#8217;s <code>CommonsRequestLoggingFilter</code>. The requests are logged with level
+<code>DEBUG</code> by the logger <code>org.springframework.web.filter.CommonsRequestLoggingFilter</code>, so this logger must be set to
+<code>DEBUG</code> as well. Properties that are not set keep the defaults of the filter.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.includeQueryString</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the query string of the request.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.includeClientInfo</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the client address and the session ID.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.includeHeaders</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the request headers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.includePayload</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the request body.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.maxPayloadLength</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of characters of the request body that are logged.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.beforeMessagePrefix</code>,<br>
+<code>archive-link-request-logging-filter.beforeMessageSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Before request [</code>,<br>
+<code>]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Text written before and after the log message that is written before the request is processed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-request-logging-filter.afterMessagePrefix</code>,<br>
+<code>archive-link-request-logging-filter.afterMessageSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>After request [</code>,<br>
+<code>]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Text written before and after the log message that is written after the request has been processed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_health_and_logging">Health and logging</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>management.health.contentRepositories.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the health indicator <code>contentRepositories</code>. It reports the status of every content repository and is <code>DOWN</code>
+if a content repository has the status <code>error</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>management.health.certificateStorage.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the health indicator <code>certificateStorage</code>. It reports the status of the certificate storage of every content
+repository. It is <code>OUT_OF_SERVICE</code> while certificates are still being loaded and <code>DOWN</code> if loading failed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>management.endpoints.web.exposure.include</code>,<br>
+<code>management.endpoint.health.show-details</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard Spring Boot settings to expose actuator endpoints and to show the details of the health indicators.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>logging.file.name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>logs/archive-link-service.log</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The log file of the service.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>logging.level.&lt;logger&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>root: INFO</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log levels. The loggers of the service start with <code>de.eitco.archive.link</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="config-document-storage">Document storage plugins</h4>
+<div class="sect4">
+<h5 id="config-content-repositories">Common content repository attributes</h5>
+<div class="paragraph">
+<p>Every document storage plugin reads a list of content repositories from the property <code>&lt;prefix&gt;.repositories</code>, where
+<code>&lt;prefix&gt;</code> is the configuration prefix of the plugin. Each entry has the following common attributes, plus the
+attributes specific to the plugin:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;prefix&gt;.repositories[].contRepId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The content repository ID used by SAP (usually exactly two characters, for example <code>AB</code>). It must be unique across all
+active plugins.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;prefix&gt;.repositories[].contRepDescription</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description of the content repository. It is shown in the <code>serverInfo</code> response.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;prefix&gt;.repositories[].defaultDocProt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default document protection of new documents, as a combination of the characters <code>c</code> (create), <code>r</code> (read), <code>u</code>
+(update) and <code>d</code> (delete), for example <code>crud</code>. The service checks the signature of a request only for the access modes
+contained in the document protection. The default is used if SAP does not send the parameter <code>docProt</code> when creating a
+document. An empty string means that no signatures are checked (see also <a href="#sap-oac0">Creating the content repository (transaction OAC0)</a>). It is recommended to set the
+value to <code>crud</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="config-arveo-repository"><em>arveo</em> document storage plugin</h5>
+<div class="paragraph">
+<p>Configuration prefix: <code>arveo-repository</code>. See <a href="#_arveo_repository"><em>arveo</em> repository</a> for the data model and an example.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>arveo-repository.repositories</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of the content repositories with the <a href="#config-content-repositories">common attributes</a> and the attributes below.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>arveo-repository.repositories[].documentDefinitionName</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the <em>arveo</em> type definition that stores the document headers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>arveo-repository.repositories[].componentDefinitionName</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the <em>arveo</em> type definition that stores the components.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The plugin accesses <em>arveo</em> with the <em>arveo</em> HTTP SDK. The SDK uses the same connection and authentication settings
+as every other <em>arveo</em> client:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <em>arveo</em> content repository service is found by Spring Cloud service discovery under the service ID
+<code>content-repository-service</code>.</p>
+</li>
+<li>
+<p>The SDK authenticates with an OAuth2 client registration that uses the grant type <code>client_credentials</code>
+(<code>spring.security.oauth2.client.registration.<strong></code> and <code>spring.security.oauth2.client.provider.</strong></code>). The roles of this
+technical user determine its rights in <em>arveo</em> and must at least include the appropriate roles for accessing the
+type definitions configured as documentDefinition, componentDefinition
+and the archive_link_certificate type definition (see also <a href="#arveo-cert-store-authorities">Required authorities</a>).</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
-<p>The {provider-name} Archive Link then sends the barcode to SAP, including a SAPDOCID generated by {provider-name} system and the appropriate SAP repository name. The Archive Link uses the SAP Java Connector (JCo, <a href="https://help.sap.com/saphelp_nwpi711/helpdata/de/48/70792c872c1b5ae10000000a42189c/frameset.htm" class="bare">https://help.sap.com/saphelp_nwpi711/helpdata/de/48/70792c872c1b5ae10000000a42189c/frameset.htm</a>) and calls the SAP FM BAPI_BARCODE_SENDLIST (https: //www.sapdatasheet .org / abap / func / bapi_barcode_sendlist.html).</p>
+<p>The most relevant SDK properties are listed below. All other settings are described in the <em>arveo</em> documentation.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ecr.system.system-id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ID of the <em>arveo</em> system the service connects to.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ecr.client.stream.file.threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>131072</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Size in bytes from which on the SDK buffers content in a temporary file instead of in memory.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ecr.client.stream.file.directory</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Temporary directory of the JVM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory of the temporary files.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ecr.client.caching.type-definitions.expire-seconds</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>900</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time in seconds after which the SDK reloads a cached type definition.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Example: connection to <em>arveo</em></div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">spring</span>:
+  <span class="key">security</span>:
+    <span class="key">oauth2</span>:
+      <span class="key">client</span>:
+        <span class="key">registration</span>:
+          <span class="key">keycloak-client-credentials</span>:
+            <span class="key">provider</span>: <span class="string"><span class="content">keycloak</span></span>
+            <span class="key">client-id</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">archive-link-service</span><span class="delimiter">&quot;</span></span>
+            <span class="key">client-secret</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;secret&gt;</span><span class="delimiter">&quot;</span></span>
+            <span class="key">authorization-grant-type</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">client_credentials</span><span class="delimiter">&quot;</span></span>
+        <span class="key">provider</span>:
+          <span class="key">keycloak</span>:
+            <span class="key">issuer-uri</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">https://&lt;keycloak-host&gt;/realms/&lt;realm&gt;</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="config-filesystem-repository">Filesystem document storage plugin</h5>
+<div class="paragraph">
+<p>Configuration prefix: <code>filesystemrepositories</code>. The plugin is intended for testing only.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>filesystemrepositories.repositories</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of the content repositories with the <a href="#config-content-repositories">common attributes</a> and the attribute below.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>filesystemrepositories.repositories[].contentRepositoryRootDir</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the content repository. The documents are stored in its subdirectory <code>content-repository</code>, which is
+created if it does not exist. Relative paths are resolved against the working directory of the service.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">filesystemrepositories</span>:
+  <span class="key">repositories</span>:
+    - <span class="string"><span class="content">contRepId:                &quot;FS&quot;</span></span>
+      <span class="key">contRepDescription</span>:       <span class="string"><span class="delimiter">&quot;</span><span class="content">Filesystem repository FS</span><span class="delimiter">&quot;</span></span>
+      <span class="key">defaultDocProt</span>:           <span class="string"><span class="delimiter">&quot;</span><span class="content">crud</span><span class="delimiter">&quot;</span></span>
+      <span class="key">contentRepositoryRootDir</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">archive-link-service-data/server/contReps/FS</span><span class="delimiter">&quot;</span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="config-saperion-repository">Saperion document storage plugin</h5>
+<div class="paragraph">
+<p>Configuration prefix: <code>saperionrepositories</code>. The plugin is experimental and currently not part of the build.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperionrepositories.repositories</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of the content repositories with the <a href="#config-content-repositories">common attributes</a> and the attributes below.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperionrepositories.repositories[].documentIndexTable</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the Saperion DDC (document index table) that stores the SAP documents.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperionrepositories.repositories[].contentRepositoryRootDir</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the content repository. Currently not used.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.broker-host</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host and port of the Saperion broker, for example <code>saperion-host:1099</code>. Required.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.mandant</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Saperion tenant (Mandant).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.username</code>, <code>saperion.password</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Credentials of the Saperion user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.license-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Saperion license type used to log in.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.pool-max-idle</code>, <code>saperion.pool-max-active</code>, <code>saperion.pool-max-total</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8</code>, <code>10</code>, <code>-1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Limits of the Saperion session pool. <code>-1</code> means no limit.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.pool-eviction-time</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>120000</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time in milliseconds after which idle sessions are evicted.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>saperion.pool-test-on-return</code>, <code>saperion.pool-test-while-idle</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validate pooled sessions when they are returned to the pool or while they are idle.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="config-certificate-storage">Certificate storage plugins</h4>
+<div class="paragraph">
+<p>Exactly one certificate storage plugin must be enabled (see <a href="#_certificate_storage">Certificate storage</a>). Each plugin is enabled with its
+property <code>certificate-storage.&lt;plugin&gt;.enabled</code>.</p>
+</div>
+<div class="sect4">
+<h5 id="config-arveo-cert-store"><em>arveo</em> certificate storage plugin</h5>
+<div class="paragraph">
+<p>See <a href="#arveo-cert-store"><em>arveo</em> certificate storage (recommended)</a>. The plugin uses the <a href="#config-arveo-repository">connection to <em>arveo</em></a> of the <em>arveo</em>
+document storage plugin.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>certificate-storage.arveo.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the <em>arveo</em> certificate storage. Set it to <code>false</code> to use a different certificate storage.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>certificate-storage.arveo.archive-link-tenant</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the ArchiveLink tenant. Every certificate is stored with this tenant, and the service reads only the
+certificates of its own tenant. ArchiveLink service instances that are clustered for load balancing or fail-over
+should share a single tenant. Different tenants are intended for independent ArchiveLink services that use a common
+<em>arveo</em> instance but are configured differently. They can use the same content repository IDs with a completely
+different configuration.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="config-vault-cert-store">Vault certificate storage plugin</h5>
+<div class="paragraph">
+<p>See <a href="#vault-cert-store">Vault certificate storage</a>. The connection to Vault is configured with the Spring Cloud Vault properties.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>certificate-storage.vault.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the Vault certificate storage.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cloud.vault.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host name or IP address of the Vault instance.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cloud.vault.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8200</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The port of the Vault instance.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cloud.vault.scheme</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL scheme (<code>http</code> or <code>https</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cloud.vault.authentication</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TOKEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authentication method used to access Vault, for example <code>TOKEN</code>, <code>APPROLE</code> or <code>KUBERNETES</code>. Each method has
+further properties, see the
+<a href="https://docs.spring.io/spring-cloud-vault/docs/current/reference/html/index.html#vault.config.authentication">Spring Cloud Vault documentation</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cloud.vault.kv.backend</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>secret</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mount path of the KV (version 2) engine. The certificates are stored below <code>&lt;backend&gt;/eitco-archive-link/certificates</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="config-filesystem-cert-store">Filesystem certificate storage plugin</h5>
+<div class="paragraph">
+<p>See <a href="#filesystem-cert-store">Filesystem certificate storage</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>certificate-storage.filesystem.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the filesystem certificate storage.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>certificate-storage.filesystem.storage-paths</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of content repository IDs to their certificate storage directories. A directory is required for every content
+repository. Relative paths are resolved against the working directory of the service. Missing directories are
+created.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="config-barcode">Barcode plugin</h4>
+<div class="paragraph">
+<p>See <a href="#_barcode_endpoint">Barcode endpoint</a>. The REST API of the barcode endpoint is protected by the
+<a href="#config-security">security settings</a> of the service.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.barcode-endpoint-enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enables the barcode endpoint. If <code>false</code>, the SAP JCo libraries and the JCo configuration are not needed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.sap.jco.destinations.&lt;name&gt;.properties</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SAP JCo properties of the destination <code>&lt;name&gt;</code>, as a map of JCo property names (for example <code>jco.client.ashost</code>) to
+values. The available properties are described in the SAP JCo documentation. In YAML, put the property names in
+brackets (<code>"[jco.client.ashost]"</code>) so that the dots are kept.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link.sap.jco.destinationToUse</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the destination used to send barcodes. Required if more than one destination is configured.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="sap-content-repository-configuration">SAP-side configuration of content repositories</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Before SAP can store documents in a content repository of the ArchiveLink service, the content repository must also be
+created in the SAP system. This chapter describes the required steps. It assumes that the ArchiveLink service is
+already running and that the content repository is configured in the service (attribute <code>contRepId</code> of the document
+storage plugin).</p>
 </div>
 <div class="paragraph">
-<p>SAP then enters this information in the BarcodeExt a.k.a. BDS_BAR_EX table. In SAP, the OAM1 / SBDS7 then compares the BarcodeExt and the BDS_BAR_IN table. If he finds a barcode match, an entry is made in TA01 and the SAP business object is linked to the invoice in the Archive Link.</p>
+<p>The SAP system accesses the ArchiveLink service over HTTPS. Depending on the scenario, the users' frontend computers
+also access it directly, for example when a document is displayed in the browser. The host name of the service must
+therefore be reachable from the SAP application servers and, if required, from the frontend computers.</p>
+</div>
+<div class="paragraph">
+<p>Overview of the steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create the content repository in transaction <code>OAC0</code> (see <a href="#sap-oac0">Creating the content repository (transaction OAC0)</a>).</p>
+</li>
+<li>
+<p>Enforce HTTPS for the content repository (see <a href="#sap-https">Enforcing HTTPS</a>).</p>
+</li>
+<li>
+<p>Test the connection (see <a href="#sap-connection-test">Testing the connection</a>).</p>
+</li>
+<li>
+<p>Send the certificate of the SAP system to the ArchiveLink service (see <a href="#sap-send-certificate">Sending the certificate to the ArchiveLink service</a>).</p>
+</li>
+<li>
+<p>Activate the certificate in the certificate storage of the ArchiveLink service (see <a href="#sap-activate-certificate">Activating the certificate</a>).</p>
+</li>
+<li>
+<p>Make sure that the SAP system trusts the TLS certificate of the ArchiveLink service (see <a href="#sap-tls-trust">Trusting the TLS certificate of the ArchiveLink service</a>).</p>
+</li>
+</ol>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="images/OAC0.png" alt="Detail view of a content repository in transaction OAC0">
+</div>
+<div class="title">Figure 3. Detail view of a content repository in transaction OAC0 (with the HTTPS fields displayed by <code>%HTTPS</code>)</div>
+</div>
+<div class="sect2">
+<h3 id="sap-oac0">Creating the content repository (transaction OAC0)</h3>
+<div class="paragraph">
+<p>Start transaction <code>OAC0</code>, switch to change mode and create a new content repository. Click <strong>Full administration</strong> to
+display all fields. Fill in the fields as follows:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Field</th>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Content Rep.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">e.g. <code>AB</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The two-character ID of the content repository. It must be identical to the <code>contRepId</code> configured in the ArchiveLink
+service (case sensitive).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Any description.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Document Area</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ArchiveLink</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Storage type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HTTP content server</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Protocol</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave empty.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version no.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0046</code> or <code>0047</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The version of the SAP Content Server HTTP interface. The service accepts both versions. The version that the service reports to SAP in the <code>serverInfo</code>
+response is configured with the property <code>archive-link.pVersion</code> (default: <code>0046</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host name of the service</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host name of the ArchiveLink service, or of the load balancer or reverse proxy in front of it. The name must match
+the TLS certificate of the service.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port Number</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave empty. Plain HTTP is not used.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSL Port Number</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>443</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The HTTPS port of the service. Usually the standard port 443 is used.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP Script</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL path of the service without the leading <code>/</code>. This is the value of the property <code>archive-link.urlPath</code>
+(default: <code>/archive-link</code>). If a reverse proxy publishes the service under a different path, enter the path of the
+reverse proxy.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Basic Path</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave empty.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Phys. basic path</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep the default value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Archive Path</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave empty.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Phys. arch. path</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep the default value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Output device</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave empty.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No signature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">unchecked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SAP then signs its requests, and the ArchiveLink service can verify them with the certificate sent later (see
+<a href="#sap-send-certificate">Sending the certificate to the ArchiveLink service</a>).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>SAP builds the URLs of its requests from these fields. For a content repository <code>AB</code> on the host
+<code>archive-link.example.com</code>, a <code>serverInfo</code> request looks like this:</p>
+</div>
+<div class="listingblock">
+<div class="title">Example request URL</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="text">https://archive-link.example.com:443/archive-link?serverInfo&amp;pVersion=0046&amp;contRep=AB</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Save the content repository.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The ArchiveLink service checks the signature of a request only for access modes that are part of the document
+protection (<code>docProt</code>) of the document. For new documents, SAP sends the document protection with the request. If it is
+missing, the service uses the attribute <code>defaultDocProt</code> of the content repository. With the value <code>crud</code>, every
+create, read, update and delete request must be signed.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="sap-https">Enforcing HTTPS</h3>
+<div class="paragraph">
+<p>In the detail view of the content repository (change mode, <strong>Full administration</strong>), enter <code>%HTTPS</code> in the command field
+at the top left of the SAP GUI window and confirm with Enter. The two fields <strong>HTTPS on frontend</strong> and <strong>HTTPS on backend</strong>
+are displayed. Set both fields to <strong>HTTPS required</strong> and save the content repository.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>HTTPS on frontend</strong> applies to requests that the frontend computers of the users send to the service.</p>
+</li>
+<li>
+<p><strong>HTTPS on backend</strong> applies to requests that the SAP application server sends to the service.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="sap-connection-test">Testing the connection</h3>
+<div class="paragraph">
+<p>In the detail view of the content repository, click the button for the connection test
+(<span class="image"><img src="images/OAC0-connection-test-button.png" alt="Connection test button" width="20" height="20"></span>). SAP sends a <code>serverInfo</code>
+request to the service and reports whether it succeeded.</p>
+</div>
+<div class="paragraph">
+<p>If the test fails, check:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the host name, the SSL port and the HTTP script (see the example request URL above),</p>
+</li>
+<li>
+<p>the log of the ArchiveLink service: if the request does not arrive, the problem is on the network or TLS level,</p>
+</li>
+<li>
+<p>that the SAP system trusts the TLS certificate of the service (see <a href="#sap-tls-trust">Trusting the TLS certificate of the ArchiveLink service</a>).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="sap-send-certificate">Sending the certificate to the ArchiveLink service</h3>
+<div class="paragraph">
+<p>The SAP system must be authorized to access the content repository. For this, SAP first sends its certificate to the
+service: in the detail view of the content repository, click the button for sending the certificate
+(<span class="image"><img src="images/OAC0-send-certificate-button.png" alt="Send certificate button" width="20" height="20"></span>). SAP sends a
+<code>putCert</code> request. The certificate can also be sent from transaction <code>CSADMIN</code>.</p>
+</div>
+<div class="paragraph">
+<p>The service stores the certificate as <em>inactive</em>. Requests that are signed with this certificate are only accepted
+after an administrator has activated it.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="sap-activate-certificate">Activating the certificate</h3>
+<div class="paragraph">
+<p>Activate the certificate in the certificate storage of the ArchiveLink service. How to do this depends on the
+certificate storage plugin in use and is described in <a href="#_certificate_storage">Certificate storage</a>. With the recommended
+<a href="#arveo-cert-store"><em>arveo</em> certificate storage</a>, set the attribute <code>active</code> of the certificate to <code>true</code>, for example
+with the <em>arveo</em> shell.</p>
+</div>
+<div class="paragraph">
+<p>Identify the certificate by the content repository ID, the subject and the serial number. The subject usually contains
+the system ID of the SAP system. Each SAP system that accesses the content repository sends its own certificate, and
+each of these certificates must be activated.</p>
+</div>
+<div class="paragraph">
+<p>The service reloads the activated certificates after a short delay. A restart is not required. Repeat the connection
+test afterwards.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="sap-tls-trust">Trusting the TLS certificate of the ArchiveLink service</h3>
+<div class="paragraph">
+<p>The SAP system only connects to the service if it trusts the TLS certificate of the service. To establish this trust,
+import the certificate of the issuing certificate authority (CA) into the SAP system:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Start transaction <code>STRUST</code>.</p>
+</li>
+<li>
+<p>Open the PSE <strong>SSL client Standard</strong> (and, if used, <strong>SSL client Anonymous</strong>).</p>
+</li>
+<li>
+<p>Import the root certificate of the CA and, if present, the intermediate certificates, and add them to the
+certificate list.</p>
+</li>
+<li>
+<p>Save the PSE.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If the service uses a certificate of a public CA, for example <a href="https://letsencrypt.org">Let&#8217;s Encrypt</a>, import the root
+and intermediate certificates published by that CA. If the CA changes, for example when the service gets a new
+certificate from a different chain, the new CA certificates must be imported as well.</p>
+</div>
+<div class="paragraph">
+<p>The browsers of the frontend computers must also trust the certificate if documents are displayed directly from the
+service.</p>
 </div>
 </div>
 </div>
@@ -478,14 +2092,42 @@ The approval process and everything else take place without further use of the {
 <h2 id="_archivelink_shell">ArchiveLink Shell</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The ArchiveLink Shell is a command line application that can be used to send requests to an ArchiveLink server. The
-application is based on SpringShell and can be used both in an interactive and a non-interactive manner. SpringShell
-offers several build-in commands like <code>help</code>, which displays available commands.</p>
+<p>The ArchiveLink Shell is a command line application that can be used to send requests to an ArchiveLink server, e.g. for
+debugging purposes. The application is based on Spring Shell and can be used both in an interactive and a
+non-interactive manner. Spring Shell offers several built-in commands like <code>help</code>, which displays available commands.</p>
 </div>
 <div class="sect2">
 <h3 id="_running">Running</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
 <div class="paragraph">
-<p>To run the application in interactive mode, simply start the application like any other java application:</p>
+<p>Running the shell requires an <code>application.yaml</code> configuration file with suitable values. Most importantly, the file
+defines the ArchiveLink servers to contact (<code>archive-link-shell.servers</code>): for each server its URL (<code>base-uri</code>) and,
+per content repository, the <code>auth-id</code> and the keystore settings used to sign the requests. The configuration bundled
+in the jar contains no servers, so the commands cannot reach any ArchiveLink server without this file.</p>
+</div>
+<div class="paragraph">
+<p>Put the file into the current working directory (<code>./application.yaml</code>) or into <code>./config/application.yaml</code>. Another
+location can be passed with <code>--spring.config.additional-location</code>. The settings are merged with the defaults bundled in
+the jar. The available settings and an example are described in <a href="#archive-link-shell-configuration">Configuration</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="title">running the application with a configuration file in a different location</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">java -jar archive-link-shell.jar --spring.config.additional-location=./my-config/application.yaml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To run the application in interactive mode, start the application like any other java application:</p>
 </div>
 <div class="listingblock">
 <div class="title">running the application in interactive mode</div>
@@ -494,8 +2136,8 @@ offers several build-in commands like <code>help</code>, which displays availabl
 </div>
 </div>
 <div class="paragraph">
-<p>To run the application in non-interactive mode, the command to run and it&#8217;s arguments need to be passed as command
-link arguments:</p>
+<p>To run the application in non-interactive mode, the command to run and its arguments need to be passed as command
+line arguments:</p>
 </div>
 <div class="listingblock">
 <div class="title">running the application in non-interactive mode</div>
@@ -507,7 +2149,7 @@ link arguments:</p>
 <div class="sect2">
 <h3 id="_generating_certificates_for_repository_access">Generating Certificates for Repository Access</h3>
 <div class="paragraph">
-<p>In order to access the contents of a Content Repository a client (SAP-System or ArchiveLink Shell) must send his certificate to the Content Repository. After the certificate has been sent towards the Content Repository, the Content Repository administrator must grant access for the client/certificate.</p>
+<p>In order to access the contents of a content repository, a client (SAP system or ArchiveLink Shell) must send its certificate to the content repository. After the certificate has been sent to the content repository, the administrator must activate the certificate (see <a href="#_certificate_storage">Certificate storage</a>).</p>
 </div>
 <div class="paragraph">
 <p>A JKS keystore containing a suitable key-pair and certificate can be created using a command like the following:</p>
@@ -518,14 +2160,14 @@ link arguments:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>Once the certificate has been created and configured in the ArchiveLink Shell configuration file it can be sent towards the Content Repository using the "put-cert" command offered by the ArchiveLink Shell.
-The ArchiveLink Shell also offers a "get-cert-info" command that can be used to request the certificates that have been granted access by the Content Repository administrator.</p>
+<p>Once the certificate has been created and configured in the <a href="#archive-link-shell-configuration">ArchiveLink Shell configuration file</a>, it can be sent to the content repository using the "put-cert" command offered by the ArchiveLink Shell.
+The ArchiveLink Shell also offers a "get-cert-info" command that can be used to request the certificates that have been activated by the administrator.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_scripting">Scripting</h3>
 <div class="paragraph">
-<p>SpringShell supports scripts, which are simple text files containing a command with all required attributes. Each command with it&#8217;s attributes is written on a separate line.</p>
+<p>Spring Shell supports scripts, which are simple text files containing commands with all required attributes. Each command with its attributes is written on a separate line.</p>
 </div>
 <div class="listingblock">
 <div class="title">example script</div>
@@ -540,7 +2182,7 @@ copy-document --from-server localhost --from-content-repository FS --doc-id T202
 </div>
 </div>
 <div class="paragraph">
-<p>Scripts can be run in interactive- and non-interactive mode using the build-in script command:</p>
+<p>Scripts can be run in interactive and non-interactive mode using the built-in script command:</p>
 </div>
 <div class="listingblock">
 <div class="title">running a script</div>
@@ -555,7 +2197,7 @@ copy-document --from-server localhost --from-content-repository FS --doc-id T202
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-A Script run in non-interactive mode will stop when a command execution has failed. In interactive mode, the script will
+A script run in non-interactive mode will stop when a command execution has failed. In interactive mode, the script will
 be continued after a command has failed.
 </td>
 </tr>
@@ -618,7 +2260,7 @@ be continued after a command has failed.
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The optional doc-prot parameter will override the configured default docProt setting in the configuration. There is a
+The optional doc-prot parameter overrides the setting <code>default-doc-prot</code> of the configuration. There is a
 difference between an empty string and null. An empty string will set no access settings, where null will tell the
 content repository to use the default access settings.
 </td>
@@ -635,7 +2277,8 @@ content repository to use the default access settings.
 <div class="sect3">
 <h4 id="_copy_document_safe">copy-document-safe</h4>
 <div class="paragraph">
-<p>Copies a document with all components from one repository to another by fetching the content of each component content with a separate "get" request.</p>
+<p>Copies a document with all components from one repository to another by fetching the content of each component with a separate "get" request.
+Has essentially the same effect as "copy-document" but can be useful if the <code>from-server</code> does not properly implement the <code>docGet</code> access function.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 2. parameters</caption>
@@ -683,7 +2326,7 @@ content repository to use the default access settings.
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The optional doc-prot parameter will override the configured default docProt setting in the configuration. There is a
+The optional doc-prot parameter overrides the setting <code>default-doc-prot</code> of the configuration. There is a
 difference between an empty string and null. An empty string will set no access settings, where null will tell the
 content repository to use the default access settings.
 </td>
@@ -741,12 +2384,72 @@ content repository to use the default access settings.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_get_cert_info">get-cert-info</h4>
+<h4 id="_download_certificates">download-certificates</h4>
 <div class="paragraph">
-<p>Performs a get-cert request on the specified server and content repository.</p>
+<p>Downloads all certificates that "get-cert-info" lists for the specified server and content repository and stores them
+in a local certificate collection. The certificates can later be uploaded to another server with "upload-certificates".</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 4. parameters</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the server to download the certificates from</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content-repository (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the content repository. If not set, the certificates of all content repositories configured for the server are downloaded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cert-collection-dir</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the certificate collection</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The certificates of each content repository are stored directly in the subdirectory <code>&lt;cert-collection-dir&gt;/&lt;content-repository&gt;</code>.
+Each certificate is stored in a separate file named <code>&lt;subject&gt;_&lt;serial number&gt;_&lt;valid to&gt;_certdata.properties</code>. Characters
+other than letters, digits, <code>.</code>, <code><em></code> and <code>-</code> are replaced by <code></em></code>. The files use the XML properties format of the
+file-system-certificate-storage module. The property <code>putCertCmsBytes</code> contains the signed CMS message exactly as it was
+downloaded. All other properties are only informational.</p>
+</div>
+<div class="paragraph">
+<p>If the server reports an <code>authId</code> for a certificate in the "getCert" response, it is stored in the property <code>authId</code>.
+Otherwise (e.g. EITCO ArchiveLink servers do not report it) add the property <code>authId</code> manually to each file before uploading:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="xml"><span class="tag">&lt;entry</span> <span class="attribute-name">key</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">authId</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span>CN=SAPSYSTEM,OU=WINI,O=EITCO,C=DE<span class="tag">&lt;/entry&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Downloading again into the same directory updates the existing files and keeps manually added properties such as <code>authId</code>.
+An <code>authId</code> already present in a file is never replaced by one reported by the server.</p>
+</div>
+<div class="listingblock">
+<div class="title">example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">download-certificates --server server1 --cert-collection-dir ./certificates</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_get_cert_info">get-cert-info</h4>
+<div class="paragraph">
+<p>Performs a "getCert" request on the specified server and content repository.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -781,7 +2484,7 @@ content repository to use the default access settings.
 <p>Retrieves information about a specific document or a specific component.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. parameters</caption>
+<caption class="title">Table 6. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -830,7 +2533,7 @@ file containing the component&#8217;s content type. The content type file is als
 extension .contentType.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. parameters</caption>
+<caption class="title">Table 7. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -866,7 +2569,8 @@ extension .contentType.</p>
 <div class="sect3">
 <h4 id="_get_document_safe">get-document-safe</h4>
 <div class="paragraph">
-<p>Downloads a document from the specified repository by fetching the content of each component content with a separate "get" request.</p>
+<p>Downloads a document from the specified repository by fetching the content of each component with a separate "get" request.
+Has essentially the same effect as "get-document" but can be useful if the <code>from-server</code> does not properly implement the <code>docGet</code> access function.</p>
 </div>
 <div class="paragraph">
 <p>The document will be stored in the configured documents directory in a subfolder named like the document&#8217;s ID. Each
@@ -875,7 +2579,7 @@ file containing the component&#8217;s content type. The content type file is als
 extension .contentType.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 7. parameters</caption>
+<caption class="title">Table 8. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -931,7 +2635,7 @@ be used to check the configuration.</p>
 expected structure.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 8. parameters</caption>
+<caption class="title">Table 9. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -968,7 +2672,7 @@ expected structure.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The optional doc-prot parameter will override the configured default docProt setting in the configuration. There is a
+The optional doc-prot parameter overrides the setting <code>default-doc-prot</code> of the configuration. There is a
 difference between an empty string and null. An empty string will set no access settings, where null will tell the
 content repository to use the default access settings.
 </td>
@@ -985,10 +2689,10 @@ content repository to use the default access settings.
 <div class="sect3">
 <h4 id="_put_cert">put-cert</h4>
 <div class="paragraph">
-<p>Performs a put-cert request on the specified server and content repository.</p>
+<p>Performs a "putCert" request on the specified server and content repository.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 9. parameters</caption>
+<caption class="title">Table 10. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -1023,7 +2727,7 @@ content repository to use the default access settings.
 <p>Performs a server info request for a specific server.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 10. parameters</caption>
+<caption class="title">Table 11. parameters</caption>
 <colgroup>
 <col style="width: 50%;">
 <col style="width: 50%;">
@@ -1052,9 +2756,91 @@ content repository to use the default access settings.
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_upload_certificates">upload-certificates</h4>
+<div class="paragraph">
+<p>Uploads the certificates of a certificate collection created by "download-certificates" that are missing on the specified
+server. For each content repository, the command:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>lists the certificates that "get-cert-info" reports for the server and content repository,</p>
+</li>
+<li>
+<p>compares them with the certificate files in <code>&lt;cert-collection-dir&gt;/&lt;content-repository&gt;</code> (by certificate fingerprint),</p>
+</li>
+<li>
+<p>prints the certificates missing on the server and the certificates missing in the certificate collection,</p>
+</li>
+<li>
+<p>asks for confirmation (unless <code>ask-for-confirmation</code> is <code>false</code>) and then uploads the certificates missing on the server one by one using a "putCert" request.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The signed CMS message stored in the property <code>putCertCmsBytes</code> is sent unchanged. The authId is taken from the
+property <code>authId</code> of the certificate file. If a file has no <code>authId</code> property, the command fails with an error that lists
+the affected files, unless <code>guess-auth-ids</code> is set.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 12. parameters</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the server to upload the certificates to</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content-repository (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the content repository. If not set, all content repositories configured for the server are processed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cert-collection-dir</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Root directory of the certificate collection</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">guess-auth-ids (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If set, the authId of certificate files without an <code>authId</code> property is guessed: the subject DN of the certificate with all whitespace characters removed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ask-for-confirmation (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Asks for confirmation before the certificates are uploaded (default: <code>true</code>). Set to <code>false</code> to upload without asking (e.g. in scripts): <code>--ask-for-confirmation false</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Uploaded certificates must be activated by the administrator. Until they are activated, "get-cert-info"
+does not list them and "upload-certificates" still reports them as missing on the server.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="title">example</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">upload-certificates --server server2 --content-repository AB --cert-collection-dir ./certificates --guess-auth-ids</code></pre>
+</div>
+</div>
+</div>
 </div>
 <div class="sect2">
-<h3 id="_configuration_3">Configuration</h3>
+<h3 id="archive-link-shell-configuration">Configuration</h3>
 <div class="paragraph">
 <p>The application provides several settings grouped under the prefix <code>archive-link-shell</code>.</p>
 </div>
@@ -1079,12 +2865,12 @@ content repository to use the default access settings.
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">copy-buffer-max-memory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum in-memory buffer for the copy-command</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum in-memory buffer for the copy commands</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">100MB</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">copy-temp-directory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Directory for the buffered data for the copy command</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory for the buffered data of the copy commands</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>./tmp</code></p></td>
 </tr>
 <tr>
@@ -1134,182 +2920,252 @@ application is closed. If null, no protocol will be written.</p></td>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_barcode_endpoint">Barcode endpoint</h2>
+<h2 id="background-information">Background information</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>The barcode plugin provides a REST API to send barcodes to SAP. The API is secured using either OAuth2 or an API Key.</p>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-The security method used for the barcode endpoint does not affect the certificate-based security used for the
-Archive Link HTTP endpoints.
-</td>
-</tr>
-</table>
-</div>
 <div class="sect2">
-<h3 id="_installation">Installation</h3>
+<h3 id="sap-content-service-background">SAP Content Service (ArchiveLink)</h3>
 <div class="paragraph">
-<p>The plugin must be added to the Archive Link Service&#8217;s libs directory. There are two packages, one contains the required
-libraries for OAuth2 security and the other one the libraries for the API key security:</p>
+<p>By archiving or exporting print lists, documents and data, an improved performance of your SAP environment is immediately noticeable.</p>
+</div>
+<div class="paragraph">
+<p>The SAP user does not need any special training, as the existing SAP document viewer is used in the usual SAP specialist application to display documents. A special ViewClient rollout is therefore superfluous.</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service supports all SAP archiving scenarios such as: early capture, simultaneous capture, late capture without barcode, late capture with barcode up to support of the SAP business workflow.</p>
+</div>
+<div class="sect3">
+<h4 id="_standardized_sap_archivelink_interface">Standardized SAP ArchiveLink interface</h4>
+<div class="paragraph">
+<p>This chapter describes the standardized SAP ArchiveLink&#8482; interface and the certification for SAP ArchiveLink 7.20.</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service fully implements the SAP ArchiveLink standard and is certified for SAP and SAP HANA. SAP basic knowledge is sufficient for the administration of the integration. The {provider-name} ArchiveLink Service supports all SAP releases from R/3.</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service offers the <em>{product-name}</em> repository to store the SAP business objects in accordance with GoBD and GoBS and thus supports legally secure archiving.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_document_display">Document display</h4>
+<div class="paragraph">
+<p>This chapter describes the document display using standard SAP functions. All digitized documents stored via the ArchiveLink Service can be displayed with the SAP standard viewer. It is possible to use the additional component {provider-name} Web Viewer via the {provider-name} ArchiveLink Service to display digitized invoices, delivery notes, etc. inside or outside in every web portal and to add comments / annotations.</p>
+</div>
+<div class="sect4">
+<h5 id="_support_of_all_archiving_scenarios">Support of all archiving scenarios</h5>
+<div class="paragraph">
+<p>There are two ways of working when processing incoming documents. On the one hand the early capture, where the receipt is provided in digital form at the earliest possible point in time in the process, and on the other hand the late capture. Here, the entire processing is done in the same way as before the use of SAP. The paper document continues to flow through the full process until at some point it is scanned and archived.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_late_capture_with_barcode_paper_based">Late capture with barcode (paper-based)</h5>
+<div class="paragraph">
+<p>An invoice is recorded with a barcode, the accounting department records the posting:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><code>archive-link-barcode-packaging-jco-oauth2</code></p>
+<p>At the beginning of the processing sequence after receipt of the mail, the incoming document is directly provided with a barcode sticker on the first page (e.g. by means of a barcode roll / label).</p>
 </li>
 <li>
-<p><code>archive-link-barcode-packaging-jco-apikey</code></p>
+<p>For the incoming documents, SAP objects are first created using SAP transactions (e.g. FB60 or MIGO). When the documents are posted later, there is an automatic barcode query. So that the barcode can later be assigned to the corresponding document, the barcode is recorded with a handheld barcode scanner, for example, and the result is automatically transferred to the SAP dialog window. Alternatively, the barcode can also be read and typed into the data entry mask.</p>
+</li>
+<li>
+<p>With transaction OAM1, all SAP objects that are provided with a barcode are visible.</p>
+</li>
+<li>
+<p>The paper document goes through a paper-based approval process and is finally scanned into SAP for digitization to complete the posting.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_document_scanning_barcode_automatically_read_out_and_assigned_to_the_business_object_in_sap">Document scanning, barcode automatically read out and assigned to the business object in SAP</h5>
+<div class="ulist">
+<ul>
+<li>
+<p>The documents that have already been provided with a barcode and recorded using a hand scanner are then scanned in batches (document separation via barcode), and the barcode is read out.
+The scanning software sends the content including the recognized barcode to the {provider-name} ArchiveLink Service. This links the archived documents with the SAP business object (table TOA01). This process, namely the linking of a document with a "waiting", i.e. previously created SAP object, is known as "late archiving". In SAP, the data in the archive can then be accessed directly via the posting record with a click of the mouse without leaving SAP.</p>
+</li>
+<li>
+<p>The payment can now be triggered as a result of the complete approval process in SAP.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_early_capture_with_barcode_paper_based">Early capture with barcode (paper-based)</h5>
+<div class="paragraph">
+<p>An invoice is recorded with metadata and sent directly to SAP:</p>
+</div>
+<div class="paragraph">
+<p>When the incoming document is filed with a barcode at the beginning of the processing sequence after the incoming mail, it is provided with a barcode sticker directly on the first page. This is followed by the central scanning point in the inbox with the process of digitization (scanning). The capture software reads the barcode, which also serves as a document separator. The barcode read out is reported to SAP together with the document ID via the interface of the {provider-name} ArchiveLink Service.</p>
+</div>
+<div class="paragraph">
+<p>The paper document goes through the paper-based approval process.</p>
+</div>
+<div class="paragraph">
+<p>During the posting (creation of the business object in SAP), for example, the employee can read the barcode of the document with a wand or barcode gun and automatically transfer the result to the SAP dialog box. Alternatively, the barcode can also be read and manually entered into the data entry mask. SAP then connects the business object in SAP with the digital document stored by the {provider-name} ArchiveLink Service. In SAP, the data in the archive can then be accessed directly via the posting record with a click of the mouse without leaving SAP.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_early_capture_with_without_barcode_sap_business_process">Early capture with / without barcode (SAP business process)</h5>
+<div class="paragraph">
+<p>An invoice is captured with metadata and sent directly to SAP.</p>
+</div>
+<div class="paragraph">
+<p>The central scanning point digitizes the incoming documents and the capture software reads out the barcode and other metadata if necessary. Any existing barcode also serves as a document separator. The read barcode is sent together with the metadata via the interface to the {provider-name} ArchiveLink Service.</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service starts an SAP business process for checking incoming invoices based on the metadata and transfers this to the SAP process.
+The approval process and everything else take place in SAP without further use of the {provider-name} ArchiveLink Service.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_late_capture_without_barcode">Late capture without barcode</h5>
+<div class="paragraph">
+<p>The invoice is digitized and the content is transferred to SAP via the {provider-name} ArchiveLink Service, but not linked to a business object. All further work steps are carried out manually in SAP.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_simultaneous_capture">Simultaneous capture</h5>
+<div class="paragraph">
+<p>At the time of processing the security-critical data, e.g. personnel data, the scanning of documents for this process is triggered at the office of the clerk. All further steps, such as inserting it into the personnel file, then take place at the office of the clerk.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_interface_for_archiving">Interface for archiving</h4>
+<div class="paragraph">
+<p>This section describes the interface for linking and archiving in late / early archiving.</p>
+</div>
+<div class="paragraph">
+<p>The barcode must be saved to SAP. In SAP, a suitable entry is created in the SAP barcode table BDS_BAR_IN and linked to the SAP invoice object (SAP transaction OAM1).</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service has a REST interface to which you can send a barcode and the type of document (see <a href="#_barcode_endpoint">Barcode endpoint</a>).</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service archives the object, creates a SAPDOCID and reports this to SAP so that an entry is created in the link table TOA01.</p>
+</div>
+<div class="paragraph">
+<p>The {provider-name} ArchiveLink Service then sends the barcode to SAP, including a SAPDOCID generated by the {provider-name} system and the appropriate SAP repository name. The service uses the SAP Java Connector (JCo, <a href="https://help.sap.com/saphelp_nwpi711/helpdata/de/48/70792c872c1b5ae10000000a42189c/frameset.htm" class="bare">https://help.sap.com/saphelp_nwpi711/helpdata/de/48/70792c872c1b5ae10000000a42189c/frameset.htm</a>) and calls the SAP function module BAPI_BARCODE_SENDLIST (<a href="https://www.sapdatasheet.org/abap/func/bapi_barcode_sendlist.html" class="bare">https://www.sapdatasheet.org/abap/func/bapi_barcode_sendlist.html</a>).</p>
+</div>
+<div class="paragraph">
+<p>SAP then enters this information in the BarcodeExt a.k.a. BDS_BAR_EX table. In SAP, the transactions OAM1 / SBDS7 then compare the BarcodeExt and the BDS_BAR_IN table. If a matching barcode is found, an entry is made in TOA01 and the SAP business object is linked to the invoice in the ArchiveLink Service.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_notes">Release Notes</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_release_notes_18_0_0_december_17_2026">Release notes 18.0.0 (December 17, 2026)</h3>
+<details>
+<summary class="title">Details</summary>
+<div class="content">
+<div class="paragraph">
+<p><strong class="big">New Features</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1953: Added the ArchiveLink shell commands <code>download-certificates</code> and <code>upload-certificates</code> to copy certificates between ArchiveLink servers.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Both consist of a ZIP archive, which must be extracted to the service&#8217;s lib directory.</p>
+<p><strong class="big">Changes</strong></p>
 </div>
-<div class="admonitionblock important">
-<table>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1949: Update to Spring Boot 4.2.0</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong class="big">Bug Fixes</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-2028: Enabled type-level access checks for archive-link certificates in arveo. Only users with the <code>ECR-TYPE_archive_link_certificate_*</code> authorities may read or change the certificates.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong class="big">Interface breaking changes</strong></p>
+</div>
+<div class="paragraph">
+<p><strong class="big">Configuration changes</strong></p>
+</div>
+<div class="paragraph">
+<p><strong class="big">Manual migration steps</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ECR-1949: The docker images are now published following the registry structure of the EITCO parent POMs and are built for <code>linux/amd64</code> and <code>linux/arm64</code>.</p>
+<div class="openblock">
+<div class="content">
+<div class="paragraph">
+<p><strong>Migration guide</strong></p>
+</div>
+<div class="paragraph">
+<p>Images are pushed to <code>nexus.eitco.de/docker-ecr-&lt;repository-type&gt;/eitco/arveo/&lt;image&gt;</code> (<code>&lt;repository-type&gt;</code> is <code>prerelease</code> or <code>releases</code>) and can be pulled from <code>nexus-intern.eitco.de/docker-ecr-&lt;repository-type&gt;/eitco/arveo/&lt;image&gt;</code>.
+The image names are unchanged. Like the other images, <code>archive-link-content-repository-service</code> is now tagged with the unique build version in addition to the project version.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Due to licensing restrictions, the JCO library used to connect to SAP is not contained in the plugin&#8217;s delivery packages
-and must be provided by the customer. It has to be placed in the service&#8217;s libs directory like the plugin libraries.
-</td>
+<th class="tableblock halign-left valign-top">Image</th>
+<th class="tableblock halign-left valign-top">Old repository</th>
 </tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-service</code>, <code>archive-link-service-ecr-repository</code>, <code>archive-link-shell</code>, <code>archive-link-content-repository-service</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>docker-nexus.eitco.de/eitco/arveo/&lt;image&gt;</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive-link-service-score-repository</code>, <code>archive-link-service-score-rw-repository</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nexus-intern.eitco.de:10083/eitco/arveo/&lt;image&gt;</code></p></td>
+</tr>
+</tbody>
 </table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_configuration_4">Configuration</h3>
-<div class="paragraph">
-<p>The plugin uses SAP JCO to connect to the SAP system. JCO supports multiple destinations to individual systems. Each
-destination supports a wide range of configuration parameters, because of which the configuration is kept very general
-and accepts a map of key-value pairs. The available parameters can be found in the SAP documentation. The following
-example shows a minimal set of parameters used to connect to a SAP system using a destination called <code>test</code>.</p>
-</div>
-<div class="listingblock">
-<div class="title">SAP JCO configuration</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
-  <span class="key">sap</span>:
-    <span class="key">jco</span>:
-      <span class="key">destinations</span>:
-        <span class="key">test</span>:
-          <span class="key">properties</span>:
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.ashost]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;ip or dns name&gt;</span><span class="delimiter">&quot;</span></span>
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.sysnr]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">00</span><span class="delimiter">&quot;</span></span>
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.client]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">100</span><span class="delimiter">&quot;</span></span>
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.user]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;username&gt;</span><span class="delimiter">&quot;</span></span>
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.passwd]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">&lt;password&gt;</span><span class="delimiter">&quot;</span></span>
-            <span class="key"><span class="delimiter">&quot;</span><span class="content">[jco.client.lang]</span><span class="delimiter">&quot;</span></span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">de</span><span class="delimiter">&quot;</span></span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The plugin supports the configuration of multiple destinations, but currently only one destination can be used to send
-barcodes. If more than one destination is configured, the destination to use must be set using the property
-<code>archive-link.sap.jco.destinationToUse</code>.</p>
-</div>
-<div class="sect3">
-<h4 id="_api_key_security">API key security</h4>
-<div class="paragraph">
-<p>The API key security plugin expects a header called <code>API-Key</code> in each request. The header must contain a valid API key,
-which must be configured as shown in the following example. The parameter accepts a comma-separated list of allowed keys.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link</span>:
-  <span class="key">security</span>:
-    <span class="key">api-key</span>:
-      <span class="key">enabled</span>: <span class="string"><span class="content">true</span></span>
-      <span class="key">keys</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">changeme,anotherone</span><span class="delimiter">&quot;</span></span></code></pre>
+<div class="ulist">
+<ul>
+<li>
+<p>Adjust the image references in your deployments (docker compose files, helm values, etc.).</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_oauth2_security">OAuth2 security</h4>
-<div class="paragraph">
-<p>The OAuth2 security must be configured as any other OAuth2 resource server using Spring Security settings as shown in
-the following example:</p>
-</div>
-<div class="listingblock">
-<div class="title">resource server configuration</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">spring</span>:
-  <span class="key">security</span>:
-    <span class="key">oauth2</span>:
-      <span class="key">resourceserver</span>:
-        <span class="key">jwt</span>:
-          <span class="key">issuer-uri</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">http://localhost:8180/realms/TestRealm</span><span class="delimiter">&quot;</span></span></code></pre>
+</li>
+<li>
+<p>ECR-2028: If archive-link certificates are stored in arveo the archive-link-service needs to have enough access rights
+to read previously stored archive-link certificates and to save new ones.
+That means it must have at least <code>ECR-TYPE_archive_link_certificate_READ</code> and <code>ECR-TYPE_archive_link_certificate_INSERT</code> authorities assigned.
+Administrators that shall be able to activate/deactivate/delete archive-link certificates (e.g. via ecr-shell) need to have <code>ECR-TYPE_archive_link_certificate_WRITE</code> authorities assigned.</p>
+</li>
+</ul>
 </div>
 </div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_usage">Usage</h3>
-<div class="paragraph">
-<p>The barcode endpoint client can be used to send barcode confirmation requests. The client is currently only available
-for Spring applications and is provided by the following auto starter dependency:</p>
-</div>
-<div class="listingblock">
-<div class="title">maven dependency</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="xml"><span class="tag">&lt;dependency&gt;</span>
-    <span class="tag">&lt;groupId&gt;</span>de.eitco.archive.link<span class="tag">&lt;/groupId&gt;</span>
-    <span class="tag">&lt;artifactId&gt;</span>archive-link-barcode-client<span class="tag">&lt;/artifactId&gt;</span>
-<span class="tag">&lt;/dependency&gt;</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The auto starter registers a bean of type <code>de.eitco.archive.link.barcode.client.BarcodeClient</code>.</p>
-</div>
-<div class="sect3">
-<h4 id="_client_configuration">Client configuration</h4>
-<div class="paragraph">
-<p>By default, the client uses OAuth2 to authenticate. The configuration uses the default Spring Security parameters as
-shown in the following example:</p>
-</div>
-<div class="listingblock">
-<div class="title">configuring OAuth2 client authentication</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="yaml">  <span class="key">security</span>:
-    <span class="key">oauth2</span>:
-      <span class="key">client</span>:
-        <span class="key">registration</span>:
-          <span class="key">keycloak-client-credentials</span>:
-            <span class="key">provider</span>: <span class="string"><span class="content">keycloak</span></span>
-            <span class="key">client-id</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">techclient</span><span class="delimiter">&quot;</span></span>
-            <span class="key">client-secret</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">BatqOpzPlIksUsqeZjgxcbAgrA0PQuFM</span><span class="delimiter">&quot;</span></span>
-            <span class="key">authorization-grant-type</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">client_credentials</span><span class="delimiter">&quot;</span></span>
-        <span class="key">provider</span>:
-          <span class="key">keycloak</span>:
-            <span class="key">issuer-uri</span>: <span class="string"><span class="delimiter">&quot;</span><span class="content">http://localhost:${keycloak.port}/realms/TestRealm</span><span class="delimiter">&quot;</span></span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>To use the API key method instead, simply configure an API key. Once an API key is configured, the OAuth2 authentication
-will be disabled.</p>
-</div>
-<div class="listingblock">
-<div class="title">API key configuration</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="yaml"><span class="key">archive-link-barcode-client</span>:
-  <span class="key">api-key</span>: <span class="string"><span class="content">changeme</span></span></code></pre>
-</div>
-</div>
-</div>
+</details>
 </div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-26 13:58:10 UTC
+Last updated 2026-12-17 15:39:02 UTC
 </div>
 </div>
 <style>
